@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خيوط | THREADS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#16141b);--card:light-dark(#fffdf8,#211e28);--ink:light-dark(#1f1b24,#efe9df);--mute:light-dark(#6d6574,#a59cae);--line:light-dark(#e3d9c6,#36303f);--sun:#d9822b;--moon:light-dark(#3b55a0,#7d96e0);--red:light-dark(#b8322a,#e2675e);--ok:light-dark(#2f7d4f,#6cc493);--f:"Noto Naskh Arabic","Noto Serif",serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.75 var(--f);overflow-x:clip}
+h1,h2,h3{font-family:var(--f);font-weight:700;line-height:1.25;margin:0 0 .4em;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{position:relative;padding:18px max(5vw,16px) 10px;overflow:hidden}
+.top svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.top h1{position:relative;font-size:clamp(30px,7vw,44px);margin:0}
+.top p{position:relative;margin:0;color:var(--mute);font-size:15px}
+.lang{position:absolute;top:16px;inset-inline-end:max(5vw,16px);z-index:2;min-height:40px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);cursor:pointer;font-size:15px}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;padding:8px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+nav button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;font-size:16px}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:680px;margin:0 auto;padding:18px max(4vw,14px) 80px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:18px;cursor:pointer;margin-top:10px}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.sun{background:var(--sun);color:#1b1206}.btn.moon{background:var(--moon);color:#fff}.btn.red{background:var(--red);color:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:16px}
+.chip.on{border-color:var(--red);background:var(--red);color:#fff}
+.chip.no{opacity:.35;text-decoration:line-through}
+.mute{color:var(--mute);font-size:15px}
+.big{font-size:clamp(30px,8vw,48px);font-weight:700;line-height:1.25;text-align:center;margin:10px 0}
+.code{font-family:"Noto Serif",serif;font-weight:700;font-size:clamp(44px,14vw,72px);letter-spacing:.12em;text-align:center;direction:ltr}
+input[type=text],select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:6px 12px;font-size:16px;margin:4px 0}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.thread{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.thread:last-child{border:0}
+.pin{flex:none;width:14px;height:14px;border-radius:50%;margin-top:9px;border:2px solid var(--ink);display:inline-block}
+.pin.id{background:var(--ink)}.pin.same{background:var(--ok);border-color:var(--ok)}.pin.diff{background:var(--red);border-color:var(--red)}
+.rtag{flex:none;font-size:13px;color:var(--mute);min-width:2.6em}
+.idcard{border-radius:18px;padding:22px;text-align:center;background:linear-gradient(160deg,var(--card),var(--bg));border:2px solid var(--ink)}
+.idcard dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:start;font-size:20px;margin:14px 0 0}
+.idcard dt{color:var(--mute)}.idcard dd{margin:0;font-weight:700}
+.cover{text-align:center;padding:36px 18px}
+.timer{font-family:"Noto Serif",serif;font-size:64px;text-align:center;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{color:var(--mute);font-weight:500}
+.scroll{overflow-x:auto}
+.warn{color:var(--red);font-weight:700}.okc{color:var(--ok);font-weight:700}
+.sunT{color:var(--sun);font-weight:700}.moonT{color:var(--moon);font-weight:700}
+.ghost{opacity:.55}
+.badge{display:inline-block;padding:1px 10px;border-radius:999px;font-size:13px;background:var(--line);margin:2px}
+.banner{text-align:center;padding:24px 16px;border-radius:18px;color:#fff;margin-bottom:14px}
+.banner.s{background:var(--sun);color:#1b1206}.banner.m{background:var(--moon)}.banner.d{background:var(--ink);color:var(--bg)}
+.meter{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.meter span{padding:4px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.overlay{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:18px max(4vw,14px)}
+.overlay .in{max-width:680px;margin:0 auto}
+.mode{display:grid;gap:10px}
+.mode button{text-align:start;padding:14px 18px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;min-height:64px}
+.mode b{display:block;font-size:21px}
+.log{font-size:15px;color:var(--mute);margin:4px 0}
+@media(max-width:600px){table{font-size:13px}}
+.grid{border-collapse:separate;border-spacing:3px;font-size:12px}
+.grid th{font-size:11px;font-weight:500;line-height:1.2;padding:2px;text-align:center;min-width:34px;vertical-align:bottom}
+.grid th:first-child,.grid td:first-child{position:sticky;inset-inline-start:0;background:var(--card);z-index:1;text-align:start;min-width:68px;font-size:13px;white-space:nowrap}
+.grid td{padding:0;border:0}
+.cell{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;position:relative;font-size:16px;line-height:1;padding:0}
+.cell.uy{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cell.un{color:var(--red);font-weight:700}
+.cell.dy{border:2px solid var(--ok);color:var(--ok);font-weight:700}
+.cell.dn{color:var(--mute);opacity:.6}
+.cell.cy{background:var(--ok);color:#fff;border-color:var(--ok)}
+.cell.cn{opacity:.35}
+.cell.bad{outline:2px solid var(--sun);outline-offset:1px}
+.cell i{position:absolute;top:2px;inset-inline-end:2px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid var(--mute);vertical-align:middle}
+.loom{width:100%;max-width:420px;display:block;margin:0 auto;touch-action:manipulation}
+.loom text{font-family:var(--f);font-size:12px;fill:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.side{padding:8px 12px;border-radius:12px;background:var(--bg);margin:6px 0;font-size:15px}
+</style>
+</head>
+<body>
+<header class="top">
+<svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 70 C80 10,160 90,240 40 S360 20,400 55" fill="none" stroke="#b8322a" stroke-width="2"/>
+<path d="M0 30 C90 80,170 0,260 60 S350 80,400 20" fill="none" stroke="#d9822b" stroke-width="2"/>
+<path d="M0 50 C100 40,200 85,300 30 S380 60,400 70" fill="none" stroke="#3b55a0" stroke-width="2"/>
+<circle cx="240" cy="40" r="4" fill="#1f1b24"/><circle cx="90" cy="52" r="4" fill="#1f1b24"/><circle cx="330" cy="38" r="4" fill="#1f1b24"/>
+</svg>
+<button class="lang" data-act="lang" id="langBtn">English</button>
+<h1 id="ttl">خيوط</h1>
+<p id="sub"></p>
+</header>
+<nav>
+<button data-act="tab" data-v="game" aria-current="true" id="tb1">اللعبة</button>
+<button data-act="tab" data-v="board" id="tb2">لوح الخيوط</button>
+<button data-act="tab" data-v="claims" id="tb3">التصريحات</button>
+<button data-act="tab" data-v="loom" id="tb4">الاستنتاج</button>
+</nav>
+<main id="app"><div class="panel"><p class="mute">…</p></div></main>
+<div id="ov"></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+/* ======================= LANGUAGE ======================= */
+let lang='ar';try{lang=localStorage.getItem('threads-lang')||'ar'}catch(e){}
+const L=(a,e)=>lang==='ar'?a:e;
+const CFGM={2:{6:[3,1],7:[3,1],8:[4,2],9:[4,2],10:[4,2],11:[4,2],12:[5,2]},
+  3:{6:[3,1],7:[3,1],8:[4,2],9:[4,2],10:[5,2],11:[5,2],12:[5,2]},
+  4:{6:[4,1],7:[4,1],8:[5,2],9:[5,2],10:[6,2],11:[6,2],12:[6,2]}};
+let LV=3;try{LV=+localStorage.getItem('threads-level')||3}catch(e){}
+/* number of trait categories in play: 2 beginner, 3 intermediate, 4 advanced */
+const NCg=()=>(S&&(S.nc||4))||(V&&(V.nc||4))||LV;
+const LVNAME=k=>[,,L('مبتدئ','Beginner'),L('متوسط','Intermediate'),L('محترف','Advanced')][k];
+const CATS=()=>L(['المهنة','القبعة','العادة','الحذاء'],['Profession','Hat','Habit','Shoes']).slice(0,NCg());
+const VALS=[
+[['طبيب','الطبيب','Doctor','the doctor'],['محامٍ','المحامي','Lawyer','the lawyer'],['مهندس','المهندس','Engineer','the engineer'],['معلّم','المعلّم','Teacher','the teacher'],['طيّار','الطيّار','Pilot','the pilot'],['طاهٍ','الطاهي','Chef','the chef'],['نجّار','النجّار','Carpenter','the carpenter'],['صحفي','الصحفي','Journalist','the journalist'],['مزارع','المزارع','Farmer','the farmer'],['رسّام','الرسّام','Painter','the painter'],['خيّاط','الخيّاط','Tailor','the tailor'],['صيدلي','الصيدلي','Pharmacist','the pharmacist']],
+[['حمراء','صاحب القبعة الحمراء','Red','the one in the red hat'],['زرقاء','صاحب القبعة الزرقاء','Blue','the one in the blue hat'],['خضراء','صاحب القبعة الخضراء','Green','the one in the green hat'],['صفراء','صاحب القبعة الصفراء','Yellow','the one in the yellow hat'],['سوداء','صاحب القبعة السوداء','Black','the one in the black hat'],['بيضاء','صاحب القبعة البيضاء','White','the one in the white hat'],['بنية','صاحب القبعة البنية','Brown','the one in the brown hat'],['رمادية','صاحب القبعة الرمادية','Grey','the one in the grey hat'],['برتقالية','صاحب القبعة البرتقالية','Orange','the one in the orange hat'],['بنفسجية','صاحب القبعة البنفسجية','Purple','the one in the purple hat'],['وردية','صاحب القبعة الوردية','Pink','the one in the pink hat'],['ذهبية','صاحب القبعة الذهبية','Gold','the one in the gold hat']],
+[['رياضي','الرياضي','Athlete','the athlete'],['قارئ','القارئ','Reader','the reader'],['مسافر','المسافر','Traveller','the traveller'],['نباتي','النباتي','Vegetarian','the vegetarian'],['سهّير','السهّير','Night owl','the night owl'],['يصحو مبكراً','الذي يصحو مبكراً','Early riser','the early riser'],['يربّي القطط','مربّي القطط','Cat lover','the cat lover'],['لاعب شطرنج','لاعب الشطرنج','Chess player','the chess player'],['يجمع الطوابع','جامع الطوابع','Stamp collector','the stamp collector'],['يعزف العود','عازف العود','Oud player','the oud player'],['يحب البحر','عاشق البحر','Sea lover','the sea lover'],['مدمن قهوة','مدمن القهوة','Coffee addict','the coffee addict']],
+[['حذاء رياضي','صاحب الحذاء الرياضي','Sneakers','the one in sneakers'],['حذاء جلدي','صاحب الحذاء الجلدي','Leather shoes','the one in leather shoes'],['صندل','صاحب الصندل','Sandals','the one in sandals'],['جزمة طويلة','صاحب الجزمة الطويلة','Tall boots','the one in tall boots'],['خُف','صاحب الخُف','Slippers','the one in slippers'],['حذاء قماشي','صاحب الحذاء القماشي','Canvas shoes','the one in canvas shoes'],['موكاسين','صاحب الموكاسين','Loafers','the one in loafers'],['حذاء جبلي','صاحب الحذاء الجبلي','Hiking boots','the one in hiking boots'],['حذاء رقص','صاحب حذاء الرقص','Dance shoes','the one in dance shoes'],['قبقاب','صاحب القبقاب','Clogs','the one in clogs'],['حذاء مطر','صاحب حذاء المطر','Rain boots','the one in rain boots'],['حافي القدمين','الحافي','Barefoot','the barefoot one']]];
+const plain=(c,v)=>lang==='ar'?(c===1?'قبعة '+VALS[1][v][0]:VALS[c][v][0]):(c===1?VALS[1][v][2]+' hat':VALS[c][v][2]);
+const def=(c,v)=>lang==='ar'?VALS[c][v][1]:VALS[c][v][3];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const TEAM=()=>L(['الشمس','القمر','الرحّال'],['Sun','Moon','Wanderer']);
+const BOTN={ar:['سارة','خالد','منى','يوسف','ليلى','عمر','هند','فارس','ريم','زياد','نورة'],en:['Sara','Khalid','Mona','Yousef','Layla','Omar','Hind','Faris','Reem','Ziad','Noura']};
+const LKEY='threads-local-v4',SKEY='threads-solo-v4',HKEY='threads-host-v4',PREFIX='khuyut-threads-v4-';
+let S=null,V=null,mode=null,tab='game',sel=null,tmr=null,left=120,ov=null,net={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const tcls=t=>t===0?'sunT':t===1?'moonT':'';
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const idx=n=>[...Array(n).keys()];
+
+/* ======================= ENGINE ======================= */
+const alive=()=>idx(S.n).filter(i=>S.alive[i]);
+const ghosts=()=>idx(S.n).filter(i=>!S.alive[i]);
+function find(x){const u=S.uf;if(u.p[x]===x)return[x,0];const[rt,pp]=find(u.p[x]);u.p[x]=rt;u.r[x]^=pp;return[rt,u.r[x]]}
+function unite(a,b,d){const[ra,pa]=find(a),[rb,pb]=find(b);if(ra!==rb){S.uf.p[ra]=rb;S.uf.r[ra]=pa^pb^d}}
+function newGame(names,nc=LV){
+  const n=names.length,[rounds,tc]=CFGM[nc][n],order=shuf(idx(n)),team=Array(n),half=Math.floor(n/2);
+  order.forEach((p,k)=>team[p]=k<half?0:k<2*half?1:2);
+  const card=idx(n).map(()=>Array(nc).fill(0)),used=[];
+  for(let c=0;c<nc;c++){const vs=shuf(idx(12)).slice(0,n);used.push(vs.slice().sort((a,b)=>a-b));vs.forEach((v,p)=>card[p][c]=v)}
+  S={names,n,nc,team,card,used,rounds,tc,round:0,alive:Array(n).fill(true),elimR:Array(n).fill(0),threads:[],decl:[],votes:[],pledge:null,pledgeR:0,
+     counter:{},chal:[],inter:[],ask:null,chLeft:Array(n).fill(true),chPts:Array(n).fill(0),liePen:Array(n).fill(0),
+     base:shuf(idx(n)),uf:{p:idx(n),r:Array(n).fill(0)},phase:'deal',q:idx(n),qi:0,cover:true,log:[],gid:Math.random().toString(36).slice(2,10)};
+}
+const ownerOf=(c,v)=>S.card.findIndex(cd=>cd[c]===v);
+function genThreads(){
+  const r=S.round,teamed=idx(S.n).filter(i=>S.team[i]<2);
+  const roots=new Set(teamed.map(i=>find(i)[0]));
+  let k=S.tc;if(r===S.rounds)k=Math.max(k,roots.size-1);
+  for(let i=0;i<k;i++){
+    const c=[];for(const a of teamed)for(const b of teamed)if(a<b&&find(a)[0]!==find(b)[0])c.push([a,b]);
+    if(!c.length)break;
+    const[a,b]=c[rnd(c.length)],ca=rnd(NCg()),cb=rnd(NCg()),d=S.team[a]!==S.team[b]?1:0;
+    S.threads.push({r,t:d?'diff':'same',a:[ca,S.card[a][ca]],b:[cb,S.card[b][cb]]});unite(a,b,d);
+  }
+  const dup=(a,b)=>S.threads.some(t=>t.t==='id'&&((t.a[0]===a[0]&&t.a[1]===a[1]&&t.b[0]===b[0])||(t.b[0]===a[0]&&t.b[1]===a[1]&&t.a[0]===b[0])));
+  /* a trait claimed by two or more players (declaration or a "yes" in interrogation) is disputed */
+  const cnt={},add=(c,v,p)=>{const k=c+'-'+v;(cnt[k]=cnt[k]||new Set()).add(p)};
+  S.decl.forEach(d=>add(d.c,d.v,d.p));S.inter.forEach(q=>{if(q.y)add(q.c,q.v,q.t)});
+  const done=k=>S.threads.some(t=>t.tg&&t.a[0]+'-'+t.a[1]===k);
+  const disp=shuf(Object.keys(cnt).filter(k=>cnt[k].size>1&&!done(k)).map(k=>k.split('-').map(Number)));
+  let made=0;
+  for(const[c,v]of disp){if(made>=2)break;const o=ownerOf(c,v);if(!S.alive[o])continue;
+    for(const c2 of shuf(idx(NCg()).filter(x=>x!==c))){const a=[c,v],b=[c2,S.card[o][c2]];if(!dup(a,b)){S.threads.push({r,t:'id',a,b,tg:1});made++;break}}}
+  if(made)return;
+  const al=alive();
+  for(let t=0;t<40;t++){const p=al[rnd(al.length)],cs=shuf(idx(NCg())).slice(0,2).sort((a,b)=>a-b);
+    const a=[cs[0],S.card[p][cs[0]]],b=[cs[1],S.card[p][cs[1]]];if(!dup(a,b)){S.threads.push({r,t:'id',a,b});return}}
+}
+function startRound(){
+  S.round++;genThreads();
+  const base=S.base.filter(p=>S.alive[p]),off=(S.round-1)%Math.max(1,base.length);
+  S.order=base.slice(off).concat(base.slice(0,off));S.oi=0;S.phase='threads';S.ask=null;
+}
+const qLie=q=>(S.card[q.t][q.c]===q.v)!==q.y;
+const countLies=r=>S.decl.filter(d=>d.r===r&&S.card[d.p][d.c]!==d.v).length+S.inter.filter(q=>q.r===r&&qLie(q)).length;
+function toDeclare(){if(S.round>NCg()){S.phase='inter';S.oi=0;S.ask=null}else S.phase='declare'}
+function declare(p,c,v){
+  if(S.phase!=='declare'||S.order[S.oi]!==p||!S.used[c]||!S.used[c].includes(v))return false;
+  if(S.decl.some(d=>d.p===p&&d.c===c))return false;
+  S.decl.push({r:S.round,p,c,v});S.oi++;
+  if(S.oi>=S.order.length)S.counter[S.round]=countLies(S.round);
+  return true;
+}
+function ask(a,t,c,v){if(S.phase!=='inter'||S.order[S.oi]!==a||S.ask||t===a||!S.alive[t]||!S.used[c]||!S.used[c].includes(v))return false;S.ask={a,t,c,v};return true}
+function answer(t,y){if(S.phase!=='inter'||!S.ask||S.ask.t!==t)return false;const q=S.ask;S.inter.push({r:S.round,a:q.a,t,c:q.c,v:q.v,y:!!y});S.ask=null;S.oi++;
+  if(S.oi>=S.order.length)S.counter[S.round]=countLies(S.round);return true}
+function skipAsk(){if(S.phase!=='inter')return;S.ask=null;S.oi++;if(S.oi>=S.order.length)S.counter[S.round]=countLies(S.round)}
+function challenge(by,key){
+  const[k,a,b]=String(key).split('-');let st,lie;
+  if(k==='d'){const p=+a,c=+b,d=S.decl.find(x=>x.p===p&&x.c===c);if(!d)return null;st={kind:'d',p,c,v:d.v};lie=S.card[p][c]!==d.v}
+  else if(k==='q'){const q=S.inter[+a];if(!q)return null;st={kind:'q',i:+a,p:q.t,c:q.c,v:q.v,y:q.y};lie=qLie(q)}else return null;
+  key=k==='d'?`d-${st.p}-${st.c}`:`q-${st.i}`;
+  if(by===st.p||!S.chLeft[by]||!S.alive[st.p]||S.chal.some(x=>x.key===key))return null;
+  S.chLeft[by]=false;if(lie){S.chPts[by]++;S.chPts[st.p]--}else S.chPts[by]--;
+  const res={r:S.round,by,key,...st,lie};S.chal.push(res);return res;
+}
+const effTeam=p=>S.team[p]<2?S.team[p]:S.pledge;
+function beginVote(){S.phase='vote';S.revote=false;S.ballot={};S.voters=alive().concat(ghosts());S.voted=[];S.q=S.voters.slice();S.qi=0;S.cover=true;S.tied=[]}
+function castVote(voter,target){
+  if(S.phase!=='vote'||S.voted.includes(voter)||!S.voters.includes(voter))return false;
+  const ok=S.revote?S.tied.includes(target):S.alive[target];if(!ok||target===voter)return false;
+  let pts=0;const first=!S.revote;
+  if(first){const vt=S.team[voter]===2?(S.pledge!=null&&S.pledgeR<S.round?S.pledge:null):S.team[voter],tt=S.team[target];if(vt!=null&&tt<2)pts=vt!==tt?1:-1}
+  S.votes.push({r:S.round,v:voter,t:target,first,pts});S.ballot[target]=(S.ballot[target]||0)+1;S.voted.push(voter);
+  if(S.voted.length>=S.voters.length)tally();return true;
+}
+function tally(){
+  const e=Object.entries(S.ballot).map(([k,v])=>[+k,v]);
+  if(!e.length){S.out=null;S.phase='result';return}
+  const m=Math.max(...e.map(x=>x[1])),top=e.filter(x=>x[1]===m).map(x=>x[0]);
+  if(top.length===1){eliminate(top[0]);return}
+  if(!S.revote){S.revote=true;S.tied=top;S.ballot={};S.voted=[];S.q=S.voters.slice();S.qi=0;S.cover=true;return}
+  S.out=null;S.phase='result';
+}
+function eliminate(p){S.alive[p]=false;S.elimR[p]=S.round;S.out=p;S.phase='result';
+  const caught=new Set(S.chal.filter(x=>x.p===p&&x.lie).map(x=>x.key));
+  S.liePen[p]=-(S.decl.filter(d=>d.p===p&&S.card[p][d.c]!==d.v&&!caught.has(`d-${p}-${d.c}`)).length+S.inter.map((q,i)=>[q,i]).filter(([q,i])=>q.t===p&&qLie(q)&&!caught.has('q-'+i)).length)}
+const wIdx=()=>S.team.indexOf(2);
+function afterResult(){
+  const a0=alive().filter(p=>S.team[p]===0).length,a1=alive().filter(p=>S.team[p]===1).length;
+  const w=wIdx(),wa=w>=0&&S.alive[w]&&S.pledge!=null,c0=a0+(wa&&S.pledge===0?1:0),c1=a1+(wa&&S.pledge===1?1:0);
+  // ends at once: a team wiped out, or one team down to a single living player while the other has more
+  if(a0===0||a1===0||(Math.min(c0,c1)===1&&Math.max(c0,c1)>1)||S.round>=S.rounds){finish();return}
+  if(S.round===2&&w>=0&&S.alive[w]&&S.pledge==null){S.phase='pledge';S.q=alive();S.qi=0;S.cover=true;S.pledged=[];return}
+  startRound();
+}
+function doPledge(p,t){if(S.phase!=='pledge'||S.pledged.includes(p)||!S.alive[p])return;S.pledged.push(p);
+  if(S.team[p]===2&&(t===0||t===1)){S.pledge=t;S.pledgeR=S.round}
+  if(S.pledged.length>=alive().length)startRound()}
+function finish(){
+  const w=wIdx();
+  const surv=[0,1].map(t=>alive().filter(p=>S.team[p]===t).length+(w>=0&&S.alive[w]&&S.pledge===t?1:0));
+  const vp=p=>S.votes.filter(v=>v.v===p&&v.first).reduce((s,v)=>s+v.pts,0);
+  const tp=[0,1].map(t=>idx(S.n).filter(i=>effTeam(i)===t).reduce((s,p)=>s+vp(p),0));
+  let win=null,how=0;
+  if(surv[0]!==surv[1]){win=surv[0]>surv[1]?0:1;how=1}else if(tp[0]!==tp[1]){win=tp[0]>tp[1]?0:1;how=2}else how=3;
+  const er=p=>S.alive[p]?99:S.elimR[p];
+  const rows=idx(S.n).map(p=>{const vs=S.votes.filter(v=>v.v===p&&v.first),ok=vs.filter(v=>v.pts>0).length,bad=vs.filter(v=>v.pts<0).length;
+    const inWin=win!=null&&effTeam(p)===win;
+    const parts={vote:vp(p),ch:S.chPts[p],lie:S.liePen[p],surv:S.alive[p]?1:0,win:inWin?2:0,wand:S.team[p]===2&&inWin&&S.alive[p]?3:0};
+    const tot=Object.values(parts).reduce((a,b)=>a+b,0);
+    return{p,ok,bad,inWin,tot,parts,weaver:inWin&&bad===0&&ok>0&&ok===vs.length}});
+  rows.sort((a,b)=>b.tot-a.tot||(b.inWin-a.inWin)||(a.bad-b.bad)||(er(b.p)-er(a.p)));
+  const f=rows[0],champs=rows.filter(r=>r.tot===f.tot&&r.inWin===f.inWin&&r.bad===f.bad&&er(r.p)===er(f.p)).map(r=>r.p);
+  S.res={win,how,surv,rows,champs,card:S.card,team:S.team,pledge:S.pledge};S.phase='end';
+}
+function view(){
+  const rev={};ghosts().forEach(g=>rev[g]={card:S.card[g],team:S.team[g]});
+  return{nc:S.nc||4,phase:S.phase,round:S.round,rounds:S.rounds,n:S.n,names:S.names,alive:S.alive,elimR:S.elimR,threads:S.threads,decl:S.decl,
+    counter:S.counter,chal:S.chal,inter:S.inter,ask:S.ask||null,chLeft:S.chLeft,order:S.order||[],oi:S.oi||0,voters:S.voters||[],voted:S.voted||[],revote:!!S.revote,tied:S.tied||[],
+    out:S.out==null?null:S.out,rev,used:S.used,hasW:wIdx()>=0,pledgeDone:S.pledge!=null,pledged:S.pledged||[],res:S.phase==='end'?S.res:null,gid:S.gid};
+}
+
+/* ======================= BOTS (solo mode) ======================= */
+function botKnow(b){
+  const known={},K=(c,v)=>c+'-'+v;
+  for(let c=0;c<NCg();c++)known[K(c,S.card[b][c])]=b;
+  ghosts().forEach(g=>{for(let c=0;c<NCg();c++)known[K(c,S.card[g][c])]=g});
+  const chalRes=k=>S.chal.find(x=>x.key===k);
+  const claimCount={};S.decl.forEach(d=>{const k=K(d.c,d.v);claimCount[k]=(claimCount[k]||0)+1});S.inter.forEach(q=>{if(q.y){const k=K(q.c,q.v);claimCount[k]=(claimCount[k]||0)+1}});
+  S.decl.forEach(d=>{if(d.p===b||!S.alive[d.p])return;const k=K(d.c,d.v),ch=chalRes(`d-${d.p}-${d.c}`);
+    if(ch){if(!ch.lie)known[k]=d.p;return}
+    if(S.card[b][d.c]===d.v)return;if(claimCount[k]>1)return;if(known[k]!==undefined)return;known[k]=d.p});
+  S.inter.forEach((q,i)=>{if(!q.y||q.t===b||!S.alive[q.t])return;const k=K(q.c,q.v),ch=chalRes('q-'+i);
+    if(ch&&ch.lie)return;if(S.card[b][q.c]===q.v)return;if(!ch&&claimCount[k]>1)return;if(known[k]===undefined)known[k]=q.t});
+  let ch=true;while(ch){ch=false;for(const t of S.threads){if(t.t!=='id')continue;const a=K(...t.a),c=K(...t.b);
+    if(known[a]!==undefined&&known[c]===undefined){known[c]=known[a];ch=true}
+    if(known[c]!==undefined&&known[a]===undefined){known[a]=known[c];ch=true}}}
+  const u={p:idx(S.n+1),r:Array(S.n+1).fill(0)};
+  const f=x=>{if(u.p[x]===x)return[x,0];const[rt,pp]=f(u.p[x]);u.p[x]=rt;u.r[x]^=pp;return[rt,u.r[x]]};
+  const un=(a,c,d)=>{const[ra,pa]=f(a),[rb,pb]=f(c);if(ra!==rb){u.p[ra]=rb;u.r[ra]=pa^pb^d}};
+  for(const t of S.threads){if(t.t==='id')continue;const a=known[K(...t.a)],c=known[K(...t.b)];if(a!==undefined&&c!==undefined)un(a,c,t.t==='diff'?1:0)}
+  ghosts().forEach(g=>{if(S.team[g]<2)un(g,S.n,S.team[g])});
+  return(i,j)=>{const[ra,pa]=f(i),[rb,pb]=f(j);return ra!==rb?null:pa^pb};
+}
+function botDeclare(p){const free=idx(NCg()).filter(c=>!S.decl.some(d=>d.p===p&&d.c===c));const c=free[rnd(free.length)];
+  let v=S.card[p][c];if(Math.random()<0.15){const o=S.used[c].filter(x=>x!==v);v=o[rnd(o.length)]}declare(p,c,v)}
+function botAsk(a){const tg=alive().filter(i=>i!==a);const t=tg[rnd(tg.length)],c=rnd(NCg()),v=S.used[c][rnd(S.used[c].length)];if(!ask(a,t,c,v))skipAsk()}
+function botAnswer(){const q=S.ask,truth=S.card[q.t][q.c]===q.v;answer(q.t,Math.random()<0.85?truth:!truth)}
+function botsChallenge(){
+  for(const b of shuf(idx(S.n))){if(b===S.human||!S.chLeft[b])continue;
+    const d=S.decl.find(d=>d.p!==b&&S.alive[d.p]&&S.card[b][d.c]===d.v&&!S.chal.some(x=>x.key===`d-${d.p}-${d.c}`));
+    if(d){challenge(b,`d-${d.p}-${d.c}`);continue}
+    const qi=S.inter.findIndex((q,i)=>q.y&&q.t!==b&&S.alive[q.t]&&S.card[b][q.c]===q.v&&!S.chal.some(x=>x.key==='q-'+i));
+    if(qi>=0)challenge(b,'q-'+qi)}
+}
+function botVote(b){
+  const cands=(S.revote?S.tied:alive()).filter(t=>t!==b);if(!cands.length)return;
+  let t;if(S.team[b]===2&&S.pledge==null)t=cands[rnd(cands.length)];
+  else{const rel=botKnow(b),opp=cands.filter(j=>rel(b,j)===1),mates=new Set(cands.filter(j=>rel(b,j)===0));
+    t=opp.length?opp[0]:(cands.filter(j=>!mates.has(j))[0]!==undefined?shuf(cands.filter(j=>!mates.has(j)))[0]:cands[rnd(cands.length)])}
+  castVote(b,t);
+}
+function soloRun(){
+  const H=S.human;
+  for(let g=0;g<600;g++){const P=S.phase;
+    if(P==='declare'){if(S.oi<S.order.length&&S.order[S.oi]!==H){botDeclare(S.order[S.oi]);continue}break}
+    if(P==='inter'){if(S.oi>=S.order.length)break;if(S.ask){if(S.ask.t!==H){botAnswer();continue}break}if(S.order[S.oi]!==H){botAsk(S.order[S.oi]);continue}break}
+    if(P==='discuss'){if(S.botCh!==S.round){S.botCh=S.round;botsChallenge()}break}
+    if(P==='vote'){const pend=S.voters.filter(v=>v!==H&&!S.voted.includes(v));if(pend.length){const rv=S.revote;for(const b of pend){if(S.phase!=='vote'||S.revote!==rv)break;botVote(b)}continue}break}
+    if(P==='pledge'){const pend=alive().filter(p=>p!==H&&!S.pledged.includes(p));if(pend.length){for(const b of pend)if(S.phase==='pledge')doPledge(b,S.team[b]===2?rnd(2):-1);continue}break}
+    break}
+}
+
+/* ======================= SHARED VIEWS (on V) ======================= */
+const nmV=p=>esc(V.names[p]);
+function threadText(t){const A=def(...t.a),B=def(...t.b);
+  return lang==='ar'?(t.t==='id'?`${A} و${B} شخص واحد`:t.t==='same'?`${A} و${B} في فريق واحد`:`${A} و${B} في فريقين مختلفين`)
+    :(t.t==='id'?`${cap(A)} and ${B} are the same person`:t.t==='same'?`${cap(A)} and ${B} are on the same team`:`${cap(A)} and ${B} are on different teams`)}
+const rTag=r=>L('ج','R')+r;
+const threadsHTML=list=>list.map(t=>`<div class="thread"><span class="rtag">${rTag(t.r)}</span><span class="pin ${t.t}"></span><span>${threadText(t)}</span></div>`).join('')||`<p class="mute">${L('لا خيوط بعد.','No threads yet.')}</p>`;
+function claimsOfV(p){const o=Array(NCg()).fill(null);V.decl.filter(d=>d.p===p).forEach(d=>o[d.c]=d.v);return o}
+function badSet(c,v){const cs=new Set(V.decl.filter(d=>d.c===c&&d.v===v).map(d=>d.p));(V.inter||[]).forEach(q=>{if(q.y&&q.c===c&&q.v===v)cs.add(q.t)});const cl=[...cs],bad=new Set();
+  if(cl.length>1)cl.forEach(p=>bad.add(p));
+  for(const g in V.rev){if(V.rev[g].card[c]===v)cl.forEach(p=>{if(p!==+g)bad.add(p)})}return bad}
+function chalOf(p,c){return V.chal.find(x=>x.key===`d-${p}-${c}`)}
+const qAsk=(c,v)=>L(`هل أنت ${plain(c,v)}؟`,`Are you: ${plain(c,v)}?`);
+const yn=y=>y?L('نعم','Yes'):L('لا','No');
+const verdict=l=>l?L('✗ كاذب','✗ lie'):L('✓ صادق','✓ true');
+function interHTML(){if(!V.inter||!V.inter.length)return '';return `<div class="panel"><h3>${L('الاستجواب','Interrogation')}</h3>${V.inter.map((q,i)=>{const ch=V.chal.find(x=>x.key==='q-'+i),g=V.rev[q.t],lie=ch?ch.lie:g?((g.card[q.c]===q.v)!==q.y):null;
+  return `<div class="thread"><span class="rtag">${rTag(q.r)}</span><span>${nmV(q.a)} → ${nmV(q.t)}: ${qAsk(q.c,q.v)} — <b>${yn(q.y)}</b>${lie!=null?` <span class="${lie?'warn':'okc'}">${verdict(lie)}</span>`:(q.y&&badSet(q.c,q.v).has(q.t)?' <span class="warn">⚠</span>':'')}</span></div>`}).join('')}</div>`}
+function counterHTML(){const ks=Object.keys(V.counter);if(!ks.length)return '';
+  return `<div class="meter">${ks.map(r=>`<span>${L('عدّاد الكذب','Lie counter')} ${rTag(r)}: <b>${V.counter[r]}</b></span>`).join('')}</div>`}
+function chalListHTML(){if(!V.chal.length)return `<p class="mute">${L('لا تحدّيات بعد.','No challenges yet.')}</p>`;
+  return V.chal.map(x=>`<div class="thread"><span class="rtag">${rTag(x.r)}</span><span>${nmV(x.by)} ${L('تحدّى','challenged')} ${x.kind==='q'?L(`جواب ${nmV(x.p)} عن «${qAsk(x.c,x.v)}» (${yn(x.y)})`,`${nmV(x.p)}'s answer to “${qAsk(x.c,x.v)}” (${yn(x.y)})`):L(`إعلان ${nmV(x.p)} (${CATS()[x.c]}: ${plain(x.c,x.v)})`,`${nmV(x.p)}'s claim (${CATS()[x.c]}: ${plain(x.c,x.v)})`)} — <b class="${x.lie?'warn':'okc'}">${x.lie?L('كاذب','lie'):L('صادق','true')}</b></span></div>`).join('')}
+function boardHTML(){
+  if(!V||!V.round)return `<div class="panel"><p class="mute">${L('تظهر الخيوط هنا بعد بدء الجولة الأولى.','Threads appear here once round 1 starts.')}</p></div>`;
+  return `<div class="panel"><h2>${L('لوح الخيوط','Thread board')}</h2><p class="mute"><span class="pin id"></span> ${L('هوية','identity')} &nbsp;<span class="pin same"></span> ${L('ولاء','same team')} &nbsp;<span class="pin diff"></span> ${L('عداوة','different teams')}</p>${threadsHTML(V.threads)}</div>
+  <div class="panel"><h3>${L('العدّاد والتحدّيات','Counter and challenges')}</h3>${counterHTML()||`<p class="mute">${L('يظهر العدّاد بعد اكتمال تصريحات الجولة.','The counter appears once the round\'s statements are done.')}</p>`}${chalListHTML()}</div>
+  <div class="panel"><h3>${L('أوصاف هذه اللعبة','Traits in this game')}</h3>${CATS().map((c,i)=>`<p><b>${c}:</b> ${V.used[i].map(v=>plain(i,v)).join(L('، ',', '))}</p>`).join('')}</div>`}
+function claimsHTML(extra){
+  if(!V||!V.names)return '';
+  const rows=V.names.map((_,p)=>{const cl=claimsOfV(p),g=V.rev[p];
+    return `<tr class="${g?'ghost':''}"><td>${nmV(p)}${g?` <span class="badge ${tcls(g.team)}">${TEAM()[g.team]}</span>`:''}${V.chLeft&&V.chLeft[p]?'':` <span class="badge">${L('تحدّى','used challenge')}</span>`}</td>${idx(NCg()).map(c=>{
+      const ch=chalOf(p,c);
+      if(g)return `<td>${plain(c,g.card[c])}${cl[c]!=null&&cl[c]!==g.card[c]?` <span class="warn">✗ ${L('ادّعى','claimed')} ${plain(c,cl[c])}</span>`:''}</td>`;
+      if(cl[c]==null)return '<td class="mute">—</td>';
+      if(ch)return `<td class="${ch.lie?'warn':'okc'}">${plain(c,cl[c])} ${verdict(ch.lie)}</td>`;
+      const bad=badSet(c,cl[c]).has(p);return `<td class="${bad?'warn':''}">${plain(c,cl[c])}${bad?' ⚠':''}</td>`}).join('')}</tr>`}).join('');
+  return `<div class="panel"><h2>${L('التصريحات','Statements')}</h2>${counterHTML()}<p class="mute">${L('⚠ تعارض: وصف ادّعاه أكثر من لاعب، أو يخالف بطاقة شبح. ✓/✗ نتيجة تحدٍّ. الأشباح تظهر بطاقاتهم الحقيقية.','⚠ conflict: a trait claimed by more than one player, or contradicting a ghost\'s card. ✓/✗ challenge result. Ghosts show their real cards.')}</p>
+  <div class="scroll"><table><thead><tr><th>${L('اللاعب','Player')}</th>${CATS().map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>${interHTML()}${extra||''}`}
+function cardBox(name,card,wand,note){
+  return `<div class="idcard"><p class="mute">${L('بطاقة','Card of')}</p><div class="big">${esc(name)}</div><dl>${CATS().map((c,i)=>`<dt>${c}</dt><dd>${plain(i,card[i])}</dd>`).join('')}</dl>
+  ${wand?`<p class="warn" style="margin-top:14px">${L('أنت الرحّال: بلا فريق. في نهاية الجولة الثانية تعاهد فريقاً سرّاً.','You are the Wanderer: no team. At the end of round 2 you secretly pledge to a team.')}</p>`:`<p class="mute" style="margin-top:14px">${note??L('لا تعرف فريقك. اكتشفه من الخيوط.','You don\'t know your team. Work it out from the threads.')}</p>`}</div>`}
+function liesHTML(p,card){const bad=V.decl.filter(d=>d.p===p&&card[d.c]!==d.v).map(d=>`${CATS()[d.c]} (${L('ادّعى','claimed')} ${plain(d.c,d.v)})`).concat((V.inter||[]).filter(q=>q.t===p&&(card[q.c]===q.v)!==q.y).map(q=>`«${qAsk(q.c,q.v)}» → ${yn(q.y)}`));
+  return bad.length?`<p class="warn">${L('كذب في:','Lied about:')} ${bad.join(L('، ',', '))}</p>`:`<p class="mute">${L('كانت كل تصريحاته صادقة.','All statements were true.')}</p>`}
+function revealHTML(){const o=V.out;
+  if(o==null)return `<h2>${L('تعادل مرة ثانية','Tied again')}</h2><p>${L('لا يُخرَج أحد في هذه الجولة.','Nobody is voted out this round.')}</p>`;
+  const g=V.rev[o];return `<h2>${L('أُخرج','Voted out:')} ${nmV(o)}</h2>${cardBox(V.names[o],g.card,false,'')}<p class="big ${tcls(g.team)}">${g.team===2?TEAM()[2]:L('فريق ','Team ')+TEAM()[g.team]}</p>${liesHTML(o,g.card)}<p class="mute">${L('أصبح شبحاً: يصوّت ويناقش ويتحدّى إن بقي تحدّيه، ولا يُصوَّت عليه.','Now a ghost: votes, talks and may still challenge, but cannot be voted out.')}</p>`}
+function endHTML(){const R=V.res,w=R.win;
+  const how=[,L('بعدد الناجين','by survivors'),L('تعادل الناجون، وحسمته دقة التصويت','survivors tied; voting accuracy decided'),L('تعادل كامل','complete tie')][R.how];
+  const tn=p=>R.team[p]===2?TEAM()[2]+(R.pledge!=null?' ← '+TEAM()[R.pledge]:''):TEAM()[R.team[p]];
+  return `<div class="banner ${w===0?'s':w===1?'m':'d'}"><div class="big">${w==null?L('تعادل','Draw'):L('فاز فريق ','Team ')+TEAM()[w]+L('',' wins')}</div><p>${how} · ${L('الناجون','Survivors')}: ${TEAM()[0]} ${R.surv[0]} / ${TEAM()[1]} ${R.surv[1]}</p></div>
+  <div class="panel"><h2>${L('البطل','Champion')}: ${R.champs.map(nmV).join(L(' و',' & '))}</h2>${R.rows.filter(r=>r.weaver).length?`<p><b>${L('نسّاج الخيوط','Master Weaver')}:</b> ${R.rows.filter(r=>r.weaver).map(r=>nmV(r.p)).join(L('، ',', '))}</p>`:''}
+  <div class="scroll"><table><thead><tr><th>${L('اللاعب','Player')}</th><th>${L('الفريق','Team')}</th><th>${L('تصويت','Votes')}</th><th>${L('تحدٍّ','Chal.')}</th><th>${L('كذب','Lies')}</th><th>${L('بقاء+فوز','Surv.+win')}</th><th>${L('المجموع','Total')}</th></tr></thead><tbody>
+  ${R.rows.map(r=>`<tr><td>${nmV(r.p)}${V.alive[r.p]?'':` <span class="badge">${L('شبح','ghost')} ${rTag(V.elimR[r.p])}</span>`}</td><td class="${tcls(R.team[r.p]===2?R.pledge:R.team[r.p])}">${tn(r.p)}</td><td>${r.ok}✓ ${r.bad}✗</td><td>${r.parts.ch}</td><td>${r.parts.lie}</td><td>${r.parts.surv+r.parts.win+r.parts.wand}</td><td><b>${r.tot}</b></td></tr>`).join('')}</tbody></table></div></div>
+  <div class="panel"><h3>${L('كل البطاقات والأكاذيب','All cards and lies')}</h3>${V.names.map((_,p)=>`<p><b>${nmV(p)}</b> <span class="${tcls(R.team[p])}">(${tn(p)})</span>: ${idx(NCg()).map(c=>plain(c,R.card[p][c])).join(' · ')}<br>${liesHTML(p,R.card[p])}</p>`).join('')}</div>`}
+const headV=()=>`<p class="mute">${LVNAME(V.nc||4)} · ${L('الجولة','Round')} ${V.round} ${L('من','of')} ${V.rounds} · ${L('أحياء','alive')} ${V.alive.filter(x=>x).length} · ${L('أشباح','ghosts')} ${V.alive.filter(x=>!x).length}${V.hasW?(V.pledgeDone?L(' · الرحّال عقد عهده',' · the Wanderer has pledged'):L(' · يوجد رحّال',' · a Wanderer is in play')):''}</p>`;
+function declChips(cl,c,vSel){return `<p>${L('اختر الفئة:','Pick a category:')}</p><div class="chips">${CATS().map((n,i)=>`<button class="chip ${cl[i]!=null?'no':''} ${c===i?'on':''}" ${cl[i]!=null?'disabled':''} data-act="dc" data-v="${i}">${n}</button>`).join('')}</div>
+  ${c!=null?`<p>${L('الوصف المعلَن (صادقاً أو كاذباً):','Trait to claim (true or false):')}</p><div class="chips">${V.used[c].map(v=>`<button class="chip ${vSel===v?'on':''}" data-act="dv" data-v="${v}">${plain(c,v)}</button>`).join('')}</div>`:''}`}
+function stmts(){return V.decl.filter(d=>V.alive[d.p]&&!chalOf(d.p,d.c)).map(d=>({key:`d-${d.p}-${d.c}`,p:d.p,txt:`${nmV(d.p)} — ${CATS()[d.c]}: ${plain(d.c,d.v)}`}))
+  .concat((V.inter||[]).map((q,i)=>({q,i})).filter(({q,i})=>V.alive[q.t]&&!V.chal.some(x=>x.key==='q-'+i)).map(({q,i})=>({key:'q-'+i,p:q.t,txt:`${nmV(q.t)} — «${qAsk(q.c,q.v)}»: ${yn(q.y)}`})))}
+function askForm(asker,act){const tg=V.names.map((_,i)=>i).filter(i=>V.alive[i]&&i!==asker),c=sel?.c;
+  return `<p>${L('من تسأل؟','Who do you ask?')}</p><div class="chips">${tg.map(t=>`<button class="chip ${sel?.t===t?'on':''}" data-act="qt" data-v="${t}">${nmV(t)}</button>`).join('')}</div>
+  <p>${L('عن أي فئة؟','Which category?')}</p><div class="chips">${CATS().map((n,i)=>`<button class="chip ${c===i?'on':''}" data-act="dc" data-v="${i}">${n}</button>`).join('')}</div>
+  ${c!=null?`<p>${L('«هل أنت …؟»','“Are you …?”')}</p><div class="chips">${V.used[c].map(v=>`<button class="chip ${sel?.v===v?'on':''}" data-act="dv" data-v="${v}">${plain(c,v)}</button>`).join('')}</div>`:''}
+  <button class="btn" data-act="${act}" ${sel?.t==null||sel?.v==null?'disabled':''}>${L('اطرح السؤال','Ask')}</button>`}
+function chalForm(byFixed,act){
+  const opts=t=>t.map(x=>`<option value="${x.key}">${x.txt}</option>`).join('');
+  const rule=`<p class="mute">${L('إن كان كاذباً: +1 لك و−1 له. إن كان صادقاً: −1 لك. تحدٍّ واحد في اللعبة كلها.','If it\'s a lie: +1 to you, −1 to them. If true: −1 to you. One challenge per game.')}</p>`;
+  if(byFixed!=null){const t=stmts().filter(x=>x.p!==byFixed);if(!V.chLeft[byFixed])return `<p class="mute">${L('استخدمت تحدّيك.','You have used your challenge.')}</p>`;if(!t.length)return `<p class="mute">${L('لا تصريحات قابلة للتحدّي الآن.','Nothing to challenge yet.')}</p>`;
+    return `<select id="ct">${opts(t)}</select><button class="btn red" data-act="${act}">${L('تحدَّ هذا التصريح','Challenge this statement')}</button>${rule}`}
+  const by=V.names.map((_,i)=>i).filter(i=>V.chLeft[i]);if(!by.length)return `<p class="mute">${L('استُخدمت كل التحدّيات.','All challenges are used.')}</p>`;
+  return `<select id="cb">${by.map(i=>`<option value="${i}">${L('المتحدّي','Challenger')}: ${nmV(i)}</option>`).join('')}</select><select id="ct">${opts(stmts())}</select><button class="btn red" data-act="lchal">${L('سجّل التحدّي','Record challenge')}</button>${rule}`}
+const timerHTML=()=>`<div class="timer" id="tm">${fmt(left)}</div><div class="row"><button class="btn alt" data-act="tstart">${tmr?L('إيقاف','Pause'):L('ابدأ المؤقت','Start timer')}</button><button class="btn alt" data-act="treset">${L('إعادة','Reset')}</button></div>`;
+const counterBig=r=>`<div class="big">${L('عدّاد الكذب','Lie counter')}: ${V.counter[r]}</div><p class="mute">${L('عدد التصريحات الكاذبة في هذه الجولة، بلا أسماء.','Number of false statements this round — no names.')}</p>`;
+
+/* ======================= HOME ======================= */
+function homeHTML(){const l=lsGet(LKEY),s=lsGet(SKEY),h=lsGet(HKEY);
+  return `<div class="panel"><h2>${L('كيف ستلعبون؟','How will you play?')}</h2><div class="mode">
+  <button data-act="mode" data-v="solo"><b>${L('لعب فردي','Solo')}</b><span class="mute">${L('أنت ضد لاعبين افتراضيين يديرهم التطبيق.','You against virtual players run by the app.')}</span></button>
+  <button data-act="mode" data-v="local"><b>${L('هاتف واحد','One phone')}</b><span class="mute">${L('يُمرَّر الهاتف بين اللاعبين في الخطوات السرية.','Pass the phone around for the secret steps.')}</span></button>
+  <button data-act="mode" data-v="host"><b>${L('إنشاء غرفة أونلاين','Create an online room')}</b><span class="mute">${L('شاشة المدير على حاسوب أو تلفاز، ورمز يدخله اللاعبون.','Manager screen on a laptop or TV, and a code players enter.')}</span></button>
+  <button data-act="mode" data-v="recover"><b>${L('استعادة غرفة','Recover a room')}</b><span class="mute">${L('إن انطفأ جهاز المدير أثناء اللعب: برمز الغرفة ورمز الاستئناف.','If the manager device died mid-game: with the room and resume codes.')}</span></button>
+  <button data-act="mode" data-v="join"><b>${L('الانضمام إلى غرفة','Join a room')}</b><span class="mute">${L('على هاتفك، برمز الغرفة. بطاقتك لا يراها غيرك.','On your phone with the room code. Only you see your card.')}</span></button></div></div>
+  ${s&&s.phase!=='end'?`<div class="panel"><p class="mute">${L('لعبة فردية محفوظة','Saved solo game')} (${L('الجولة','round')} ${s.round}).</p><button class="btn alt" data-act="resumeS">${L('متابعة','Continue')}</button></div>`:''}
+  ${l&&l.phase!=='end'?`<div class="panel"><p class="mute">${L('لعبة هاتف واحد محفوظة','Saved one-phone game')} (${L('الجولة','round')} ${l.round}).</p><button class="btn alt" data-act="resumeL">${L('متابعة','Continue')}</button></div>`:''}
+  ${h&&h.S&&h.S.phase!=='end'?`<div class="panel"><p class="mute">${L('غرفة محفوظة','Saved room')} ${esc(h.code)} (${L('الجولة','round')} ${h.S.round}).</p><button class="btn alt" data-act="resumeH">${L('استئناف شاشة المدير','Resume manager screen')}</button></div>`:''}`}
+const levelChips=()=>`<label class="mute">${L('المستوى','Level')}</label><div class="chips">${[2,3,4].map(k=>`<button class="chip ${k===LV?'on':''}" data-act="setlv" data-v="${k}">${LVNAME(k)} · ${k} ${L(k===2?'وصفان':'أوصاف',k===2?'traits':'traits')}</button>`).join('')}</div>
+  <p class="mute">${[,,L('المهنة والقبعة فقط: أقصر وأوضح، مناسب لأول لعبة.','Profession and hat only: shorter and clearer, ideal for a first game.'),L('المهنة والقبعة والعادة: التوازن المعتاد.','Profession, hat and habit: the standard balance.'),L('الفئات الأربع مع الحذاء: أطول وأعمق، للاعبين المتمرّسين.','All four categories incl. shoes: longer and deeper, for experienced players.')][LV]}</p>`;
+const sizeChips=n=>`${levelChips()}<label class="mute">${L('عدد اللاعبين','Players')}</label><div class="chips">${[6,7,8,9,10,11,12].map(k=>`<button class="chip ${k===n?'on':''}" data-act="setn" data-v="${k}">${k}</button>`).join('')}</div>
+  <p class="mute">${CFGM[LV][n][0]} ${L('جولات','rounds')} · ${CFGM[LV][n][1]===1?L('خيط فريق','1 team thread'):L('خيطا فريق','2 team threads')} ${L('وخيط هوية كل جولة','+ 1 identity thread per round')} · ${n%2?L('يوجد رحّال','with a Wanderer'):L('بلا رحّال','no Wanderer')}${n<8?L(' · نسخة مصغّرة',' · mini version'):''}</p>`;
+
+/* ======================= LOCAL (one phone) ======================= */
+function setupHTML(){const n=+(sel?.n||8);
+  return `<div class="panel"><h2>${L('لعبة جديدة · هاتف واحد','New game · one phone')}</h2>${sizeChips(n)}
+  ${idx(n).map(i=>`<input type="text" id="nm${i}" maxlength="20" placeholder="${L('لاعب','Player')} ${i+1}" value="${esc(sel?.names?.[i]||'')}">`).join('')}
+  <button class="btn" data-act="create">${L('ابدأ ووزّع البطاقات','Start and deal cards')}</button><button class="btn alt" data-act="home">${L('رجوع','Back')}</button></div>`}
+function passHTML(name,msg,act){return `<div class="panel cover"><p class="mute">${L('سلّم الهاتف إلى','Hand the phone to')}</p><div class="big">${esc(name)}</div><p class="mute">${msg}</p><button class="btn" data-act="${act||'uncover'}">${L('أنا','I am')} ${esc(name)} — ${L('تابع','continue')}</button></div>`}
+function localHTML(){
+  if(!S)return setupHTML();
+  V=view();const P=S.phase,nm=p=>S.names[p];
+  if(tab==='board')return boardHTML();
+  if(tab==='claims')return claimsHTML(S.phase!=='end'?`<div class="panel"><h3>${L('نسيت بطاقتك؟','Forgot your card?')}</h3><select id="mc">${S.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('')}</select><button class="btn alt" data-act="mycard">${L('اعرض بطاقتي سرّاً','Show my card privately')}</button></div>`:'');
+  if(P==='deal'){const p=S.q[S.qi];if(S.cover)return passHTML(nm(p),`${L('لرؤية بطاقتك سرّاً','to see your card privately')} (${S.qi+1}/${S.n})`);
+    return cardBox(nm(p),S.card[p],S.team[p]===2)+`<button class="btn" data-act="dealnext">${L('احفظ أوصافك وأخفِ البطاقة','Memorise it and hide the card')}</button>`}
+  if(P==='threads')return `${headV()}<div class="panel"><h2>${L('خيوط الجولة','This round\'s threads')}</h2>${threadsHTML(S.threads.filter(t=>t.r===S.round))}</div><button class="btn" data-act="todeclare">${S.round<=NCg()?L('إلى الإعلان','To declarations'):L('إلى الاستجواب','To interrogation')}</button>`;
+  if(P==='declare'){
+    if(S.oi>=S.order.length)return `${headV()}<div class="panel"><h2>${L('انتهت الإعلانات','Declarations done')}</h2>${counterBig(S.round)}</div><button class="btn" data-act="todiscuss">${L('إلى نافذة التحدّي والنقاش','To challenges and discussion')}</button>`;
+    const p=S.order[S.oi];
+    return `${headV()}<div class="panel"><p class="mute">${L('يعلن الآن','Now declaring')} (${S.oi+1}/${S.order.length})</p><div class="big">${esc(nm(p))}</div>${declChips(claimsOfV(p),sel?.c,sel?.v)}<button class="btn" data-act="ldeclare" ${sel?.v==null?'disabled':''}>${L('سجّل الإعلان','Record')}</button></div>`}
+  if(P==='inter'){
+    if(S.oi>=S.order.length)return `${headV()}<div class="panel"><h2>${L('انتهى الاستجواب','Interrogation done')}</h2>${counterBig(S.round)}</div><button class="btn" data-act="todiscuss">${L('إلى نافذة التحدّي والنقاش','To challenges and discussion')}</button>`;
+    const a=S.order[S.oi];
+    if(S.ask)return `${headV()}<div class="panel"><p class="mute">${L('الاستجواب','Interrogation')} (${S.oi+1}/${S.order.length})</p><div class="big" style="font-size:26px">${esc(nm(S.ask.a))} → ${esc(nm(S.ask.t))}:<br>${qAsk(S.ask.c,S.ask.v)}</div><p class="mute">${L('يجيب بصوت عالٍ، صادقاً أو كاذباً:','They answer aloud, truthfully or not:')}</p><div class="row"><button class="btn" data-act="lans" data-v="1">${yn(1)}</button><button class="btn" data-act="lans" data-v="0">${yn(0)}</button></div></div>`;
+    return `${headV()}<div class="panel"><p class="mute">${L('يسأل الآن','Now asking')} (${S.oi+1}/${S.order.length})</p><div class="big">${esc(nm(a))}</div>${askForm(a,'lask')}<button class="btn alt" data-act="lskip">${L('يتنازل عن سؤاله','Pass')}</button></div>`}
+  if(P==='discuss')return `${headV()}<div class="panel"><h2>${L('النقاش','Discussion')}</h2>${timerHTML()}<p class="mute">${L('ممنوع ذكر أوصاف لنفسك خارج التصريحات، وممنوع إراءة البطاقة.','No stating your own traits outside recorded statements, and no showing cards.')}</p></div>
+    <div class="panel"><h3>${L('التحدّي','Challenge')}</h3>${chalForm(null)}${chalListHTML()}</div><button class="btn" data-act="tovote">${L('إلى التصويت السري','To the secret vote')}</button>`;
+  if(P==='vote'){const p=S.q[S.qi];
+    if(S.cover)return passHTML(nm(p),`${S.revote?L('إعادة تصويت بين المتعادلين','Revote between the tied'):L('تصويت سري','Secret vote')} · ${S.alive[p]?L('حيّ','alive'):L('شبح','ghost')} · ${S.qi+1}/${S.q.length}`);
+    const tg=(S.revote?S.tied:alive()).filter(t=>t!==p);
+    return `<div class="panel"><h2>${esc(nm(p))}${L('، صوّت لإخراج',', vote to remove')}</h2><div class="chips">${tg.map(t=>`<button class="chip ${sel?.t===t?'on':''}" data-act="pick" data-v="${t}">${esc(nm(t))}</button>`).join('')}</div><button class="btn" data-act="lvote" ${sel?.t==null?'disabled':''}>${L('تأكيد صوتي وإخفاء','Confirm and hide')}</button></div>`}
+  if(P==='result')return `${headV()}<div class="panel">${revealHTML()}</div><button class="btn" data-act="next">${L('متابعة','Continue')}</button>`;
+  if(P==='pledge'){const p=S.q[S.qi];
+    if(S.cover)return passHTML(nm(p),`${L('لحظة سرية للجميع','A secret moment for everyone')} (${S.qi+1}/${S.q.length})`);
+    if(S.team[p]===2)return pledgeChoice('lpledge');
+    return `<div class="panel cover"><p>${L('لا شيء لك هنا.','Nothing for you here.')}</p><p class="mute">${L('انتظر لحظة كأنك تقرر، ثم اضغط.','Wait a moment as if deciding, then tap.')}</p><button class="btn" data-act="lpledge" data-v="-1">${L('متابعة','Continue')}</button></div>`}
+  if(P==='end')return endHTML()+`<button class="btn" data-act="newL">${L('لعبة جديدة','New game')}</button>`;
+  return '';
+}
+const pledgeChoice=act=>`<div class="panel"><h2>${L('عهد الرحّال','The Wanderer\'s pledge')}</h2><p>${L('اختر الفريق الذي تنضم إليه سرّاً. إن بقيت حيّاً حتى النهاية تُحسب ناجياً منه وتفوز معه.','Secretly choose a team. If you survive to the end you count as one of its survivors and win with it.')}</p><button class="btn sun" data-act="${act}" data-v="0">${L('أعاهد الشمس','Pledge to Sun')}</button><button class="btn moon" data-act="${act}" data-v="1">${L('أعاهد القمر','Pledge to Moon')}</button></div>`;
+
+/* ======================= SOLO ======================= */
+function soloSetupHTML(){const n=+(sel?.n||8);
+  return `<div class="panel"><h2>${L('لعب فردي','Solo game')}</h2>${sizeChips(n)}<input type="text" id="sn" maxlength="20" placeholder="${L('اسمك','Your name')}" value="${esc(sel?.me||'')}">
+  <p class="mute">${L('اللاعبون الافتراضيون يكذبون أحياناً، ويتحدّون حين يتأكدون، ويصوّتون بحسب ما استنتجوه.','Virtual players sometimes lie, challenge when sure, and vote by what they have deduced.')}</p>
+  <button class="btn" data-act="screate">${L('ابدأ','Start')}</button><button class="btn alt" data-act="home">${L('رجوع','Back')}</button></div>`}
+function soloHTML(){
+  if(!S)return soloSetupHTML();
+  V=view();const H=S.human,P=S.phase;
+  if(tab==='board')return boardHTML();if(tab==='claims')return claimsHTML();
+  const mine=`<details class="panel"><summary><b>${L('بطاقتي','My card')}</b></summary>${cardBox(S.names[H],S.card[H],S.team[H]===2)}</details>`;
+  const roundDecl=()=>{const l=S.decl.filter(d=>d.r===S.round);return l.length?`<div class="panel"><h3>${L('إعلانات هذه الجولة','This round\'s declarations')}</h3>${l.map(d=>`<p class="log">${nmV(d.p)}: ${CATS()[d.c]} — <b>${plain(d.c,d.v)}</b></p>`).join('')}</div>`:''};
+  const roundQ=()=>{const l=S.inter.filter(q=>q.r===S.round);return l.length?`<div class="panel"><h3>${L('أسئلة هذه الجولة','This round\'s questions')}</h3>${l.map(q=>`<p class="log">${nmV(q.a)} → ${nmV(q.t)}: ${qAsk(q.c,q.v)} <b>${yn(q.y)}</b></p>`).join('')}</div>`:''};
+  let body='';
+  if(P==='deal'){return `<div class="panel"><h2>${L('بطاقتك','Your card')}</h2>${cardBox(S.names[H],S.card[H],S.team[H]===2)}</div><button class="btn" data-act="sgo">${L('ابدأ الجولة الأولى','Start round 1')}</button>`}
+  if(P==='threads')body=`<div class="panel"><h2>${L('خيوط الجولة','This round\'s threads')}</h2>${threadsHTML(S.threads.filter(t=>t.r===S.round))}</div><button class="btn" data-act="sdeclare">${S.round<=NCg()?L('إلى الإعلان','To declarations'):L('إلى الاستجواب','To interrogation')}</button>`;
+  else if(P==='declare'){
+    if(S.oi>=S.order.length)body=`${roundDecl()}<div class="panel">${counterBig(S.round)}</div><button class="btn" data-act="sdiscuss">${L('إلى التحدّي والتصويت','To challenges and vote')}</button>`;
+    else body=`${roundDecl()}<div class="panel"><h2>${L('دورك في الإعلان','Your turn to declare')}</h2>${declChips(claimsOfV(H),sel?.c,sel?.v)}<button class="btn" data-act="sdecl" ${sel?.v==null?'disabled':''}>${L('أعلن','Declare')}</button></div>`}
+  else if(P==='inter'){
+    if(S.oi>=S.order.length)body=`${roundQ()}<div class="panel">${counterBig(S.round)}</div><button class="btn" data-act="sdiscuss">${L('إلى التحدّي والتصويت','To challenges and vote')}</button>`;
+    else if(S.ask&&S.ask.t===H)body=`${roundQ()}<div class="panel"><h2>${nmV(S.ask.a)} ${L('يسألك:','asks you:')}</h2><div class="big" style="font-size:28px">${qAsk(S.ask.c,S.ask.v)}</div><div class="row"><button class="btn" data-act="sans" data-v="1">${yn(1)}</button><button class="btn" data-act="sans" data-v="0">${yn(0)}</button></div></div>`;
+    else body=`${roundQ()}<div class="panel"><h2>${L('دورك في الاستجواب','Your turn to ask')}</h2>${askForm(H,'sask')}<button class="btn alt" data-act="sskip">${L('تنازل','Pass')}</button></div>`}
+  else if(P==='discuss')body=`<div class="panel"><h3>${L('التحدّيات','Challenges')}</h3>${chalListHTML()}</div><div class="panel"><h3>${L('تحدّيك','Your challenge')}</h3>${chalForm(H,'schal')}</div><button class="btn" data-act="svote">${L('إلى التصويت','To the vote')}</button>`;
+  else if(P==='vote'){const tg=(S.revote?S.tied:alive()).filter(t=>t!==H);
+    body=`<div class="panel"><h2>${S.revote?L('إعادة التصويت بين المتعادلين','Revote between the tied'):L('صوّت لإخراج لاعب','Vote someone out')}</h2><div class="chips">${tg.map(t=>`<button class="chip ${sel?.t===t?'on':''}" data-act="pick" data-v="${t}">${nmV(t)}</button>`).join('')}</div><button class="btn" data-act="svotego" ${sel?.t==null?'disabled':''}>${L('صوّت','Vote')}</button></div>`}
+  else if(P==='result')body=`<div class="panel">${revealHTML()}</div><button class="btn" data-act="snext">${L('متابعة','Continue')}</button>`;
+  else if(P==='pledge')body=S.team[H]===2?pledgeChoice('spledge'):`<div class="panel"><p>${L('الرحّال يعقد عهده سرّاً…','The Wanderer is pledging in secret…')}</p><button class="btn" data-act="spledge" data-v="-1">${L('متابعة','Continue')}</button></div>`;
+  else if(P==='end')return endHTML()+`<button class="btn" data-act="newS">${L('لعبة جديدة','New game')}</button>`;
+  return `${headV()}${!S.alive[H]?`<p class="badge">${L('أنت شبح: تصوّت ولا يُصوَّت عليك','You are a ghost: you vote but cannot be voted out')}</p>`:''}${body}${mine}`;
+}
+
+/* ======================= ONLINE (WebRTC via PeerJS) ======================= */
+/* Resumable rooms: the manager screen encrypts the whole game with a resume code only it shows,
+   and sends the encrypted copy to every phone after each change and every 20 s. If the manager
+   device is lost, any device can rebuild the room from the phones' copies with the room code + resume code. */
+const b64e=u=>{let s='';new Uint8Array(u).forEach(b=>s+=String.fromCharCode(b));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const mkRK=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
+const normRK=r=>String(r||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function rkKey(rk,code){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(normRK(rk)),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('threads-'+code),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function bkEnc(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv:b64e(iv),ct:b64e(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj))))}}
+async function bkDec(key,o){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(o.iv)},key,b64d(o.ct))))}
+function queueBackup(){if(mode!=='host'||!S||!net.bkKey)return;clearTimeout(net.bkT);net.bkT=setTimeout(sendBackup,600)}
+async function sendBackup(){if(mode!=='host'||!S||!net.bkKey)return;const ts=Date.now();
+  try{const blob=await bkEnc(net.bkKey,{code:net.code,S,tokens:net.tokens,seq:net.seq,ts});const msg={t:'bk',ts,...blob};net.lastBk=msg;net.bkAt=ts;
+    for(const c of Object.values(net.conns)){try{if(c&&c.open)c.send(msg)}catch(e){}}}catch(e){}}
+setInterval(()=>{if(mode==='host'&&S)sendBackup()},20000);
+function hostRecover(code,rk){
+  code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'');
+  if(code.length!==4||normRK(rk).length!==8){net.msg=L('أدخل رمز الغرفة (4 أحرف) ورمز الاستئناف (8 خانات).','Enter the room code (4 letters) and the resume code (8 characters).');render();return}
+  if(!hasPeer()){net.msg=L('تعذّر تحميل مكتبة الاتصال. تأكد من الإنترنت.','Could not load the connection library. Check your internet.');render();return}
+  S=null;mode='host';net={code,conns:{},lobby:{},seq:{},tokens:null,recover:true,rk:normRK(rk),pend:{},got:0,bad:0};
+  net.keyP=rkKey(rk,code).then(k=>net.bkKey=k);
+  const open=()=>{const peer=new Peer(PREFIX+code);net.peer=peer;
+    peer.on('open',()=>{net.ready=true;net.msg=null;render()});
+    peer.on('connection',conn=>{conn.on('data',d=>hostMsg(conn,d));conn.on('close',()=>{for(const k in net.conns)if(net.conns[k]===conn)delete net.conns[k];render()})});
+    peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+    peer.on('error',e=>{if(e.type==='unavailable-id'){net.msg=L('الجهاز القديم ما زال يحجز الغرفة، أعيد المحاولة…','The old device still holds the room, retrying…');render();try{peer.destroy()}catch(x){}setTimeout(open,3000)}
+      else if(e.type!=='peer-unavailable'){net.msg=L('مشكلة اتصال: ','Connection problem: ')+e.type;render()}});};
+  open();render();
+}
+async function recoverMsg(conn,d){
+  if(d.t==='hello'&&typeof d.token==='string'){conn.token=d.token;net.pend[d.token]=conn;conn.send({t:'needbk'});render();return}
+  if(d.t==='bkup'&&d.ct){await net.keyP;try{const o=await bkDec(net.bkKey,d);if(o.code===net.code&&(!net.best||o.ts>net.best.ts))net.best=o;net.got++}catch(e){net.bad++}
+    render();clearTimeout(net.rT);if(net.best)net.rT=setTimeout(finishRecover,1500)}
+}
+function finishRecover(){if(!net.recover||!net.best)return;const o=net.best;S=o.S;net.tokens=o.tokens;net.seq=o.seq||{};net.recover=false;
+  for(const t in net.pend){if(net.tokens.includes(t))net.conns[t]=net.pend[t]}
+  net.tokens.forEach((t,i)=>sendPrivate(t,i));save();broadcast();render()}
+const rkPanel=()=>S&&net.rk&&tab==='game'?`<details class="panel"><summary class="mute">${L('رمز الاستئناف (للمدير فقط)','Resume code (manager only)')}</summary><div class="code" style="font-size:clamp(28px,8vw,40px)">${net.rk.slice(0,4)}-${net.rk.slice(4)}</div><p class="mute">${L('احتفظ به ولا تُره للاعبين. إن انطفأ هذا الجهاز افتح الرابط على أي جهاز ← «استعادة غرفة» ← رمز الغرفة ورمز الاستئناف، فتُستعاد اللعبة من نسخ الهواتف المشفّرة.','Keep it and don\'t show players. If this device dies, open the link on any device → “Recover a room” → room code + resume code, and the game is rebuilt from the phones\' encrypted copies.')} ${net.bkAt?L('آخر نسخة احتياطية: ','Last backup: ')+new Date(net.bkAt).toLocaleTimeString():''}</p></details>`:'';
+function recoverHTML(){
+  if(mode==='host'&&net.recover){return `<div class="panel"><h2>${L('استعادة الغرفة','Recovering the room')} ${esc(net.code)}</h2><p>${net.ready?L('بانتظار اتصال هواتف اللاعبين لإرسال نسخها المشفّرة…','Waiting for players\' phones to send their encrypted copies…'):L('جارٍ فتح الغرفة…','Opening the room…')}</p>
+    <p class="mute">${L('هواتف متصلة','Phones connected')}: ${Object.keys(net.pend).length} · ${L('نسخ صالحة','valid copies')}: ${net.got}${net.bad?` · <span class="warn">${L('نسخ لم تُفك (رمز خاطئ؟)','copies not decrypted (wrong code?)')}: ${net.bad}</span>`:''}</p>${net.msg?`<p class="warn">${esc(net.msg)}</p>`:''}<button class="btn alt" data-act="home">${L('رجوع','Back')}</button></div>`}
+  return `<div class="panel"><h2>${L('استعادة غرفة على جهاز آخر','Recover a room on another device')}</h2><p class="mute">${L('إن انطفأ جهاز المدير أو أُغلق، أدخل هنا رمز الغرفة ورمز الاستئناف الذي ظهر للمدير. تبقى هواتف اللاعبين مفتوحة.','If the manager device died or was closed, enter the room code and the resume code the manager saw. Keep the players\' phones open.')}</p>
+  <input type="text" id="rc" maxlength="4" placeholder="${L('رمز الغرفة','Room code')}" style="text-transform:uppercase;letter-spacing:.2em;direction:ltr;text-align:center">
+  <input type="text" id="rr" maxlength="9" placeholder="${L('رمز الاستئناف','Resume code')}" style="text-transform:uppercase;letter-spacing:.15em;direction:ltr;text-align:center">
+  <button class="btn" data-act="hrecover">${L('استعد اللعبة','Recover the game')}</button><button class="btn alt" data-act="home">${L('رجوع','Back')}</button>${net.msg?`<p class="warn">${esc(net.msg)}</p>`:''}</div>`}
+const hasPeer=()=>typeof window.Peer==='function';
+function hostCreate(resume){
+  if(!hasPeer()){mode='host';net={msg:L('تعذّر تحميل مكتبة الاتصال. تأكد من الإنترنت.','Could not load the connection library. Check your internet.')};render();return}
+  const h=resume?lsGet(HKEY):null;
+  const code=h?h.code:Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[rnd(24)]).join('');
+  mode='host';net={code,conns:{},lobby:{},seq:h?.seq||{},tokens:h?.tokens||null,tries:0,rk:h?.rk||null};if(net.rk)rkKey(net.rk,code).then(k=>{net.bkKey=k;sendBackup()}).catch(()=>{});
+  if(h&&h.S)S=h.S;
+  const open=()=>{
+    const peer=new Peer(PREFIX+code);net.peer=peer;
+    peer.on('open',()=>{net.ready=true;net.msg=null;render()});
+    peer.on('connection',conn=>{conn.on('data',d=>hostMsg(conn,d));conn.on('close',()=>{for(const k in net.conns)if(net.conns[k]===conn)delete net.conns[k];if(!S){for(const k in net.lobby)if(net.lobby[k].conn===conn)delete net.lobby[k]}render();if(!S)broadcast()})});
+    peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+    peer.on('error',e=>{if(e.type==='unavailable-id'){if(resume||S){net.msg=L('الرمز ما زال مشغولاً، أعيد المحاولة…','Room code still busy, retrying…');render();try{peer.destroy()}catch(x){}setTimeout(open,3000)}else{lsDel(HKEY);hostCreate(false)}}
+      else if(e.type!=='peer-unavailable'){net.msg=L('مشكلة اتصال: ','Connection problem: ')+e.type;render()}});
+  };
+  open();render();
+}
+function hostMsg(conn,d){
+  if(!d||typeof d!=='object')return;
+  if(net.recover){recoverMsg(conn,d);return}
+  if(d.t==='hello'&&typeof d.token==='string'){
+    const name=String(d.name||'').slice(0,20)||L('لاعب','Player');conn.token=d.token;
+    if(!S){net.lobby[d.token]={name,conn};render();broadcast();return}
+    const i=net.tokens.indexOf(d.token);if(i<0){conn.send({t:'state',doc:{late:true}});return}
+    net.conns[d.token]=conn;sendPrivate(d.token,i);conn.send({t:'state',doc:pubDoc()});if(net.lastBk)conn.send(net.lastBk);render();return}
+  if(d.t==='act'&&S&&conn.token){const i=net.tokens.indexOf(conn.token);if(i<0||typeof d.seq!=='number'||d.seq<=(net.seq[conn.token]||0))return;net.seq[conn.token]=d.seq;
+    const a=d.a||{};let ch=false;
+    if(a.k==='decl')ch=declare(i,+a.c,+a.v);
+    else if(a.k==='chal')ch=S.phase==='discuss'&&!!challenge(i,String(a.key));
+    else if(a.k==='ask')ch=ask(i,+a.t,+a.c,+a.v);
+    else if(a.k==='ans')ch=answer(i,!!a.y);
+    else if(a.k==='vote')ch=S.phase==='vote'&&a.r===S.round&&a.s===(S.revote?1:0)&&castVote(i,+a.t);
+    else if(a.k==='pledge'&&S.phase==='pledge'){doPledge(i,a.t==='n'?-1:+a.t);ch=true}
+    if(ch){save();broadcast();render()}}
+}
+function sendPrivate(token,i){const c=net.conns[token];if(c&&c.open)c.send({t:'you',i,card:S.card[i],w:S.team[i]===2})}
+const pubDoc=()=>S?{view:view()}:{lobby:true,joined:Object.values(net.lobby).map(x=>x.name)};
+function broadcast(){if(mode!=='host')return;const doc=pubDoc();
+  const list=S?Object.values(net.conns):Object.values(net.lobby).map(x=>x.conn);
+  for(const c of list){try{if(c&&c.open)c.send({t:'state',doc})}catch(e){}}}
+async function hostStart(){
+  const ps=Object.entries(net.lobby);if(ps.length<6||ps.length>12)return;
+  const seen={};const names=ps.map(([,p])=>{let n=p.name,k=2;while(seen[n])n=p.name+' '+(k++);seen[n]=1;return n});
+  if(net.starting)return;net.starting=true;const rk=mkRK();let key=null;try{key=await rkKey(rk,net.code)}catch(e){}
+  net.rk=rk;net.bkKey=key;newGame(names,LV);net.tokens=ps.map(([t])=>t);net.starting=false;net.conns={};ps.forEach(([t,p])=>net.conns[t]=p.conn);
+  startRound();save();net.tokens.forEach((t,i)=>sendPrivate(t,i));broadcast();sendBackup();render();
+}
+function hostHTML(){
+  if(net.msg&&!net.ready)return `<div class="panel"><p class="warn">${esc(net.msg)}</p><button class="btn alt" data-act="home">${L('رجوع','Back')}</button></div>`;
+  if(!net.ready)return `<div class="panel"><p class="mute">${L('جارٍ إنشاء الغرفة…','Creating the room…')}</p></div>`;
+  if(!S){const ps=Object.values(net.lobby);
+    return `<div class="panel"><p class="mute">${L('رمز الغرفة','Room code')}</p><div class="code">${net.code}</div><p class="mute">${L('على كل هاتف: افتح هذا الرابط ← «الانضمام إلى غرفة» ← أدخل الرمز. هذه الشاشة لا تعرض أي بطاقة أو صوت.','On each phone: open this link → “Join a room” → enter the code. This screen never shows a card or a vote.')}</p></div>
+    <div class="panel">${levelChips()}<p class="mute">${L('عدد الجولات يتحدد تلقائياً حسب المستوى وعدد المنضمّين.','Rounds are set automatically from the level and the number of players.')}</p></div>
+    <div class="panel"><h3>${L('المنضمّون','Joined')} (${ps.length})</h3>${ps.map(p=>`<span class="badge">${esc(p.name)}</span>`).join('')||`<p class="mute">${L('بانتظار اللاعبين…','Waiting for players…')}</p>`}
+    <button class="btn" data-act="hstart" ${ps.length<6||ps.length>12?'disabled':''}>${L('ابدأ اللعبة','Start the game')} (${ps.length<6?L('تحتاج 6 على الأقل','need at least 6'):ps.length>12?L('12 كحد أقصى','12 max'):ps.length})</button></div>`}
+  V=view();if(tab==='board')return boardHTML();if(tab==='claims')return claimsHTML();
+  const P=S.phase,on=t=>net.conns[t]&&net.conns[t].open;
+  const dots=`<p class="mute">${S.names.map((n,i)=>`<span class="badge" style="${on(net.tokens[i])?'':'opacity:.4'}">${esc(n)}${on(net.tokens[i])?'':' ('+L('غير متصل','offline')+')'}</span>`).join('')}</p>`;
+  if(P==='threads')return `${headV()}<div class="panel"><h2>${L('خيوط الجولة','Threads of round')} ${S.round}</h2>${threadsHTML(S.threads.filter(t=>t.r===S.round))}</div><button class="btn" data-act="htodeclare">${S.round<=NCg()?L('ابدأ الإعلانات','Start declarations'):L('ابدأ الاستجواب','Start interrogation')}</button>${dots}`;
+  if(P==='declare'){
+    if(S.oi>=S.order.length)return `${headV()}<div class="panel"><h2>${L('انتهت الإعلانات','Declarations done')}</h2>${counterBig(S.round)}</div><button class="btn" data-act="htodiscuss">${L('إلى نافذة التحدّي والنقاش','To challenges and discussion')}</button>`;
+    const p=S.order[S.oi];return `${headV()}<div class="panel"><p class="mute">${L('يعلن الآن من هاتفه','Declaring from their phone')} (${S.oi+1}/${S.order.length})</p><div class="big">${esc(S.names[p])}</div>
+    <details><summary class="mute">${L('هاتفه لا يعمل؟ سجّل إعلانه من هنا','Phone not working? Record it here')}</summary>${declChips(claimsOfV(p),sel?.c,sel?.v)}<button class="btn alt" data-act="hdeclare" ${sel?.v==null?'disabled':''}>${L('سجّل نيابة عنه','Record on their behalf')}</button></details></div>${dots}`}
+  if(P==='inter'){
+    if(S.oi>=S.order.length)return `${headV()}<div class="panel"><h2>${L('انتهى الاستجواب','Interrogation done')}</h2>${counterBig(S.round)}</div><button class="btn" data-act="htodiscuss">${L('إلى نافذة التحدّي والنقاش','To challenges and discussion')}</button>`;
+    const a=S.order[S.oi];
+    return `${headV()}<div class="panel"><p class="mute">${L('الاستجواب','Interrogation')} (${S.oi+1}/${S.order.length})</p>${S.ask?`<div class="big" style="font-size:28px">${esc(S.names[S.ask.a])} → ${esc(S.names[S.ask.t])}:<br>${qAsk(S.ask.c,S.ask.v)}</div><p class="mute">${L('بانتظار الجواب من هاتفه…','Waiting for the answer from their phone…')}</p>`:`<div class="big">${esc(S.names[a])}</div><p class="mute">${L('يختار سؤاله من هاتفه…','Choosing a question on their phone…')}</p>`}
+    <button class="btn alt" data-act="hskip">${L('تخطَّ هذا الدور (إن انقطع أحد)','Skip this turn (if someone dropped)')}</button></div>${dots}`}
+  if(P==='discuss')return `${headV()}<div class="panel"><h2>${L('النقاش','Discussion')}</h2>${timerHTML()}<p class="mute">${L('التحدّيات تُرسل من الهواتف.','Challenges are sent from phones.')}</p></div><div class="panel"><h3>${L('التحدّيات','Challenges')}</h3>${chalListHTML()}</div><button class="btn" data-act="htovote">${L('افتح التصويت السري','Open the secret vote')}</button>`;
+  if(P==='vote')return `${headV()}<div class="panel"><h2>${S.revote?L('إعادة تصويت بين: ','Revote between: ')+S.tied.map(t=>esc(S.names[t])).join(', '):L('التصويت السري','Secret vote')}</h2><div class="big">${S.voted.length} / ${S.voters.length}</div>
+    <p class="mute">${L('لم يصوّت','Not yet voted')}: ${S.voters.filter(v=>!S.voted.includes(v)).map(v=>esc(S.names[v])).join(', ')}</p>
+    <button class="btn alt" data-act="hforce">${L('احسب بالأصوات الحالية (إن انقطع أحد)','Count current votes (if someone dropped)')}</button></div>`;
+  if(P==='result')return `${headV()}<div class="panel">${revealHTML()}</div><button class="btn" data-act="hnext">${L('متابعة','Continue')}</button>`;
+  if(P==='pledge')return `${headV()}<div class="panel"><h2>${L('لحظة سرية للجميع','A secret moment for everyone')}</h2><p>${L('كل لاعب حيّ يضغط «متابعة» على هاتفه. الرحّال وحده يرى خيار العهد.','Every living player taps “Continue” on their phone. Only the Wanderer sees the pledge choice.')}</p><div class="big">${S.pledged.length} / ${alive().length}</div><button class="btn alt" data-act="hpskip">${L('تخطَّ (إن انقطع أحد)','Skip (if someone dropped)')}</button></div>`;
+  if(P==='end')return endHTML()+`<button class="btn" data-act="newH">${L('غرفة جديدة','New room')}</button>`;
+  return '';
+}
+/* ---- player phone ---- */
+function joinHTML(){return `<div class="panel"><h2>${L('الانضمام إلى غرفة','Join a room')}</h2><input type="text" id="jc" maxlength="4" placeholder="${L('رمز الغرفة','Room code')}" style="text-transform:uppercase;letter-spacing:.2em;direction:ltr;text-align:center" value="${esc(sel?.code||'')}"><input type="text" id="jn" maxlength="20" placeholder="${L('اسمك','Your name')}" value="${esc(sel?.name||'')}">
+  <button class="btn" data-act="pjoin">${L('انضم','Join')}</button><button class="btn alt" data-act="home">${L('رجوع','Back')}</button>${net.msg?`<p class="warn">${esc(net.msg)}</p>`:''}</div>`}
+function playerJoin(code,name){
+  code=code.toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4||!name){net.msg=L('أدخل رمزاً من 4 أحرف واسمك.','Enter the 4-letter code and your name.');render();return}
+  if(!hasPeer()){net.msg=L('تعذّر تحميل مكتبة الاتصال. تأكد من الإنترنت.','Could not load the connection library. Check your internet.');render();return}
+  const kk='thr-tok-'+code+'-'+name.slice(0,20);let token=lsGet(kk);if(!token){token=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');lsSet(kk,token)}
+  mode='player';net={code,name:name.slice(0,20),token,kk,seq:lsGet(kk+'-seq')||0,wait:true};render();
+  const peer=new Peer();net.peer=peer;
+  peer.on('open',()=>connectHost());
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){net.msg2=L('لا توجد غرفة بهذا الرمز، أو شاشة المدير مغلقة. أعيد المحاولة…','No room with this code, or the manager screen is closed. Retrying…');render();setTimeout(connectHost,3000)}else{net.msg2=L('مشكلة اتصال: ','Connection problem: ')+e.type;render()}});
+}
+function connectHost(){
+  if(net.conn&&net.conn.open)return;
+  const conn=net.peer.connect(PREFIX+net.code,{reliable:true});net.conn=conn;
+  conn.on('open',()=>{net.wait=false;net.msg2=null;conn.send({t:'hello',name:net.name,token:net.token});render()});
+  conn.on('data',d=>{if(!d)return;
+    if(d.t==='bk'){const o=lsGet('thr-bk-'+net.code);if(!o||d.ts>=o.ts)lsSet('thr-bk-'+net.code,{ts:d.ts,iv:d.iv,ct:d.ct});return}
+    if(d.t==='needbk'){const o=lsGet('thr-bk-'+net.code);if(o)conn.send({t:'bkup',...o});return}
+    if(d.t==='you'){net.me=d.i;net.card={c:d.card,w:d.w}}
+    if(d.t==='state'){net.doc=d.doc;const v=d.doc.view;const lp=v?[v.phase,v.round,v.revote,v.oi,v.ask?1:0].join('-'):'lobby';if(net.lastPhase!==lp){sel=null;net.lastPhase=lp}}
+    render()});
+  conn.on('close',()=>{net.wait=true;net.msg2=L('انقطع الاتصال بشاشة المدير. اللعبة محفوظة، وأعيد المحاولة تلقائياً…','Lost the manager screen. The game is saved; reconnecting automatically…');render();setTimeout(connectHost,2500)});
+}
+function act(a){if(!net.conn||!net.conn.open)return;net.seq++;lsSet(net.kk+'-seq',net.seq);net.conn.send({t:'act',seq:net.seq,a});net.sent={k:a.k,ph:net.lastPhase,t:Date.now()};setTimeout(render,7000);render()}
+const sentHere=k=>net.sent&&net.sent.k===k&&net.sent.ph===net.lastPhase&&Date.now()-net.sent.t<6500;
+function playerHTML(){
+  const d=net.doc;
+  if(!d)return `<div class="panel"><p class="mute">${L('رمز الغرفة','Room')} ${esc(net.code)} · ${L('جارٍ الاتصال بشاشة المدير…','connecting to the manager screen…')}</p>${net.msg2?`<p class="warn">${esc(net.msg2)}</p>`:''}<button class="btn alt" data-act="home">${L('رجوع','Back')}</button></div>`;
+  if(d.late)return `<div class="panel"><p class="warn">${L('بدأت اللعبة دونك. انضم إلى اللعبة القادمة.','The game started without you. Join the next one.')}</p></div>`;
+  if(d.lobby)return `<div class="panel"><p class="mute">${L('رمز الغرفة','Room code')}</p><div class="code">${esc(net.code)}</div><p>${L('أنت في الغرفة باسم','You are in as')} <b>${esc(net.name)}</b>. ${L('بانتظار أن يبدأ المدير.','Waiting for the manager to start.')}</p><p class="mute">${L('المنضمّون','Joined')}: ${(d.joined||[]).map(esc).join(', ')}</p></div>`;
+  V=d.view;const me=net.me,c=net.card;if(me==null)return `<div class="panel"><p class="mute">${L('جارٍ استلام بطاقتك…','Receiving your card…')}</p></div>`;
+  if(tab==='board')return boardHTML();if(tab==='claims')return claimsHTML();
+  const warn=net.wait&&net.msg2?`<p class="warn">${esc(net.msg2)}</p>`:'';
+  const mine=c?`<details class="panel"><summary><b>${L('بطاقتي','My card')}</b> <span class="mute">(${L('لا تُرِها لأحد','don\'t show anyone')})</span></summary>${cardBox(V.names[me],c.c,c.w)}</details>`:'';
+  const P=V.phase,amAlive=V.alive[me];let body='';
+  if(P==='threads')body=`<div class="panel"><h2>${L('خيوط الجولة','This round\'s threads')}</h2>${threadsHTML(V.threads.filter(t=>t.r===V.round))}</div>`;
+  else if(P==='declare'){
+    if(V.oi>=V.order.length)body=`<div class="panel"><h2>${L('انتهت الإعلانات','Declarations done')}</h2>${counterBig(V.round)}</div>`;
+    else if(V.order[V.oi]===me)body=sentHere('decl')?`<div class="panel"><p class="mute">${L('أُرسل إعلانك…','Sent…')}</p></div>`:`<div class="panel"><h2>${L('دورك في الإعلان','Your turn to declare')}</h2>${declChips(claimsOfV(me),sel?.c,sel?.v)}<button class="btn" data-act="pdeclare" ${sel?.v==null?'disabled':''}>${L('أعلن','Declare')}</button></div>`;
+    else body=`<div class="panel"><p class="mute">${L('يعلن الآن','Now declaring')}</p><div class="big">${nmV(V.order[V.oi])}</div></div>`}
+  else if(P==='inter'){
+    if(V.oi>=V.order.length)body=`<div class="panel"><h2>${L('انتهى الاستجواب','Interrogation done')}</h2>${counterBig(V.round)}</div>`;
+    else if(V.ask&&V.ask.t===me)body=sentHere('ans')?`<div class="panel"><p class="mute">${L('أُرسل جوابك…','Sent…')}</p></div>`:`<div class="panel"><h2>${nmV(V.ask.a)} ${L('يسألك:','asks you:')}</h2><div class="big" style="font-size:28px">${qAsk(V.ask.c,V.ask.v)}</div><p class="mute">${L('قل جوابك بصوت عالٍ واضغطه. يجوز الكذب، والعدّاد يحسبه.','Say your answer aloud and tap it. Lying is allowed; the counter counts it.')}</p><div class="row"><button class="btn" data-act="pans" data-v="1">${yn(1)}</button><button class="btn" data-act="pans" data-v="0">${yn(0)}</button></div></div>`;
+    else if(V.ask)body=`<div class="panel"><div class="big" style="font-size:26px">${nmV(V.ask.a)} → ${nmV(V.ask.t)}:<br>${qAsk(V.ask.c,V.ask.v)}</div></div>`;
+    else if(V.order[V.oi]===me)body=sentHere('ask')?`<div class="panel"><p class="mute">${L('أُرسل سؤالك…','Sent…')}</p></div>`:`<div class="panel"><h2>${L('دورك في الاستجواب','Your turn to ask')}</h2>${askForm(me,'pask')}</div>`;
+    else body=`<div class="panel"><p class="mute">${L('يختار سؤاله الآن','Now choosing a question')}</p><div class="big">${nmV(V.order[V.oi])}</div></div>`}
+  else if(P==='discuss')body=`<div class="panel"><h2>${L('النقاش','Discussion')}</h2><p class="mute">${L('ناقشوا بصوت عالٍ. التحدّي من هنا.','Talk it out. Challenge from here.')}</p></div><div class="panel"><h3>${L('التحدّي','Challenge')}</h3>${sentHere('chal')&&V.chLeft[me]?`<p class="mute">${L('أُرسل تحدّيك…','Sent…')}</p>`:chalForm(me,'pchal')}${chalListHTML()}</div>`;
+  else if(P==='vote'){const can=V.voters.includes(me)&&!V.voted.includes(me);
+    if(!can)body=`<div class="panel"><p>${V.voted.includes(me)?L('سُجّل صوتك.','Your vote is in.'):L('لا تصوّت في هذه المرحلة.','You don\'t vote in this stage.')}</p><div class="big">${V.voted.length} / ${V.voters.length}</div></div>`;
+    else{const tg=(V.revote?V.tied:V.names.map((_,i)=>i).filter(i=>V.alive[i])).filter(t=>t!==me);
+      body=sentHere('vote')?`<div class="panel"><p class="mute">${L('أُرسل صوتك السري…','Secret vote sent…')}</p></div>`:`<div class="panel"><h2>${V.revote?L('إعادة التصويت','Revote'):L('صوّت لإخراج','Vote to remove')}</h2><div class="chips">${tg.map(t=>`<button class="chip ${sel?.t===t?'on':''}" data-act="pick" data-v="${t}">${nmV(t)}</button>`).join('')}</div><button class="btn" data-act="pvote" ${sel?.t==null?'disabled':''}>${L('أرسل صوتي السري','Send my secret vote')}</button></div>`}}
+  else if(P==='result')body=`<div class="panel">${revealHTML()}</div>`;
+  else if(P==='pledge'){
+    if(!amAlive||V.pledged.includes(me)||sentHere('pledge'))body=`<div class="panel"><p class="mute">${L('بانتظار بقية اللاعبين…','Waiting for the others…')}</p></div>`;
+    else if(c&&c.w)body=pledgeChoice('ppledge');
+    else body=`<div class="panel"><h2>${L('لحظة سرية','A secret moment')}</h2><p class="mute">${L('لا شيء لك هنا. اضغط متابعة.','Nothing for you here. Tap continue.')}</p><button class="btn" data-act="ppledge" data-v="n">${L('متابعة','Continue')}</button></div>`}
+  else if(P==='end')return endHTML();
+  return `${warn}${headV()}${!amAlive?`<p class="badge">${L('أنت شبح: تصوّت وتناقش ولا يُصوَّت عليك','You are a ghost: you vote and talk but cannot be voted out')}</p>`:''}${body}${mine}`;
+}
+
+/* ======================= THE LOOM (deduction workspace) ======================= */
+const HATC=['#d33a2c','#3566c8','#2f9a4a','#e8c22e','#222','#fafafa','#8a5a2b','#8a8a8a','#f08a1c','#8a4cc8','#f39ac0','#c9a227'];
+let loomCat=0,loomSel=null,loomWho=null,loomCover=true;
+const nKey=c=>'thr-loom-'+c.gid+'-'+c.me;
+const notesGet=c=>lsGet(nKey(c))||{m:{},l:{},auto:true};
+const notesSet=(c,o)=>lsSet(nKey(c),o);
+function loomCtx(){
+  if(mode==='solo'&&S)return{gid:S.gid,me:S.human,myCard:S.card[S.human],V:view()};
+  if(mode==='player'&&net.doc&&net.doc.view&&net.card)return{gid:net.doc.view.gid,me:net.me,myCard:net.card.c,V:net.doc.view};
+  if(mode==='local'&&S&&loomWho!=null)return{gid:S.gid,me:loomWho,myCard:S.card[loomWho],V:view()};
+  return null}
+function derive(c,N){
+  const V=c.V,n=V.names.length,used=V.used,M={},bad=new Set(),K=(p,ct,v)=>p+'-'+ct+'-'+v;let ch=false;
+  const set=(p,ct,v,sg,src)=>{const k=K(p,ct,v),o=M[k];if(o){if(o.s!==sg)bad.add(k);return}M[k]={s:sg,src};ch=true};
+  for(let ct=0;ct<NCg();ct++)set(c.me,ct,c.myCard[ct],1,'c');
+  for(const g in V.rev)for(let ct=0;ct<NCg();ct++)set(+g,ct,V.rev[g].card[ct],1,'c');
+  for(const k in N.m){const[p,ct,v]=k.split('-').map(Number);if(used[ct]&&used[ct].includes(v)&&p<n)set(p,ct,v,N.m[k],'u')}
+  if(N.auto){for(let it=0;it<60;it++){ch=false;
+    for(const k in M){if(M[k].s!==1)continue;const[p,ct,v]=k.split('-').map(Number);
+      used[ct].forEach(w=>{if(w!==v)set(p,ct,w,-1,'d')});for(let q=0;q<n;q++)if(q!==p)set(q,ct,v,-1,'d')}
+    for(let p=0;p<n;p++)for(let ct=0;ct<NCg();ct++){const cand=used[ct].filter(v=>!(M[K(p,ct,v)]&&M[K(p,ct,v)].s===-1));if(cand.length===1)set(p,ct,cand[0],1,'d');if(!cand.length)bad.add('row-'+p+'-'+ct)}
+    for(let ct=0;ct<NCg();ct++)for(const v of used[ct]){const cand=idx(n).filter(p=>!(M[K(p,ct,v)]&&M[K(p,ct,v)].s===-1));if(cand.length===1)set(cand[0],ct,v,1,'d');if(!cand.length)bad.add('col-'+ct+'-'+v)}
+    for(const t of V.threads){if(t.t!=='id')continue;const[a1,a2]=t.a,[b1,b2]=t.b;
+      for(let p=0;p<n;p++){const A=M[K(p,a1,a2)],B=M[K(p,b1,b2)];if(A&&!B)set(p,b1,b2,A.s,'d');if(B&&!A)set(p,a1,a2,B.s,'d')}}
+    if(!ch)break}}
+  const owner=(ct,v)=>{for(let p=0;p<n;p++){const o=M[K(p,ct,v)];if(o&&o.s===1)return p}return null};
+  for(let p=0;p<n;p++)for(let ct=0;ct<NCg();ct++){if(used[ct].filter(v=>M[K(p,ct,v)]&&M[K(p,ct,v)].s===1).length>1)bad.add('row-'+p+'-'+ct)}
+  // weave: threads -> people, plus your own links
+  const up=idx(n+1),ur=Array(n+1).fill(0);
+  const f=x=>{if(up[x]===x)return[x,0];const[rt,pp]=f(up[x]);up[x]=rt;ur[x]^=pp;return[rt,ur[x]]};
+  const edges=[];
+  const addE=(a,b,d,src,label)=>{if(a===b){if(d===1)edges.push({a,b,d,src,label,conflict:true});return}
+    const[ra,pa]=f(a),[rb,pb]=f(b);let conflict=false;if(ra===rb){conflict=((pa^pb)!==d)}else{up[ra]=rb;ur[ra]=pa^pb^d}edges.push({a,b,d,src,label,conflict})};
+  for(const g in V.rev){const tm=V.rev[g].team;if(tm<2)addE(+g,n,tm,'g')}
+  if(N.auto)for(const t of V.threads){if(t.t==='id')continue;const a=owner(...t.a),b=owner(...t.b);if(a!=null&&b!=null)addE(a,b,t.t==='diff'?1:0,'t',t)}
+  for(const k in N.l){const[a,b]=k.split('-').map(Number);if(a<n&&b<n)addE(a,b,N.l[k],'m')}
+  const rel=(i,j)=>{const[ra,pa]=f(i),[rb,pb]=f(j);return ra!==rb?null:pa^pb};
+  return{M,bad,edges,rel,owner,n,K}}
+function loomHTML(){
+  if(mode==='local'&&S&&loomWho==null)return `<div class="panel"><h2>${L('دفتر الاستنتاج','Deduction notebook')}</h2><p class="mute">${L('دفتر خاص بكل لاعب. اختر اسمك ثم يُمرَّر الهاتف إليك.','A private notebook for each player. Pick your name, then take the phone.')}</p><select id="lw">${S.names.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join('')}</select><button class="btn" data-act="lopen">${L('افتح دفتري','Open my notebook')}</button></div>`;
+  if(mode==='local'&&S&&loomCover)return passHTML(S.names[loomWho],L('لفتح دفترك الخاص','to open your private notebook'),'luncover');
+  const c=loomCtx();if(!c)return `<div class="panel"><p class="mute">${L('يفتح دفتر الاستنتاج بعد بدء اللعبة.','The deduction notebook opens once the game starts.')}</p></div>`;
+  V=c.V;const N=notesGet(c),D=derive(c,N),n=D.n,CT=CATS();
+  // ---- identity grid
+  const vals=V.used[loomCat];
+  const head=vals.map(v=>`<th>${loomCat===1?`<span class="sw" style="background:${HATC[v]}"></span><br>`:''}${esc(loomCat===1?VALS[1][v][lang==='ar'?0:2]:plain(loomCat,v))}</th>`).join('');
+  const claimed=(p,v)=>V.decl.some(d=>d.p===p&&d.c===loomCat&&d.v===v)||(V.inter||[]).some(q=>q.t===p&&q.c===loomCat&&q.v===v&&q.y);
+  const rows=idx(n).map(p=>`<tr><td>${p===c.me?'<b>':''}${nmV(p)}${p===c.me?'</b>':''}${V.alive[p]?'':' ☾'}</td>${vals.map(v=>{const k=D.K(p,loomCat,v),o=D.M[k];
+    const cls=o?(o.src==='c'?(o.s>0?'cy':'cn'):o.src==='u'?(o.s>0?'uy':'un'):(o.s>0?'dy':'dn')):'';const sym=o?(o.s>0?'✓':(o.src==='u'?'✗':'·')):'';
+    return `<td><button class="cell ${cls} ${D.bad.has(k)?'bad':''}" data-act="lmc" data-v="${p}-${loomCat}-${v}" ${o&&o.src==='c'?'disabled':''} aria-label="${nmV(p)} ${esc(plain(loomCat,v))}">${sym}${claimed(p,v)?'<i></i>':''}</button></td>`}).join('')}</tr>`).join('');
+  const conflictsGrid=[...D.bad].length;
+  const grid=`<div class="panel"><h2>${L('شبكة الهويات','Identity grid')}</h2>
+   <div class="chips">${CT.map((x,i)=>`<button class="chip ${i===loomCat?'on':''}" data-act="lcat" data-v="${i}">${x}</button>`).join('')}</div>
+   <div class="scroll"><table class="grid"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+   <div class="legend"><span>${L('اضغط الخانة: ✓ ثم ✗ ثم فارغ','Tap a cell: ✓ → ✗ → empty')}</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red)"></i> ${L('ادّعاه هذا اللاعب','this player claimed it')}</span><span><span class="cell cy" style="width:16px;height:16px;display:inline-block"></span> ${L('مؤكَّد (بطاقتك أو شبح)','certain (your card or a ghost)')}</span><span><span class="cell dy" style="width:16px;height:16px;display:inline-block"></span> ${L('استنتجه المساعد','deduced by the helper')}</span></div>
+   ${conflictsGrid?`<p class="warn">⚠ ${L('تناقض في افتراضاتك: خانة مُحاطة بلون برتقالي تخالف ما يلزم منطقياً.','Your assumptions contradict each other: an orange-outlined cell breaks the logic.')}</p>`:''}</div>`;
+  // ---- loom svg
+  const W=360,cx=180,cy=180,Rr=132,pos=idx(n).map(i=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Rr*Math.cos(a),cy+Rr*Math.sin(a)]});
+  const comps={};idx(n).forEach(p=>{const r=D.rel(p,c.me);if(r!=null)comps[p]=r===0?'me':'op'});
+  const sunRel=D.rel(c.me,n);
+  const lines=D.edges.filter(e=>e.b<n&&e.a!==e.b).map(e=>{const[a1,a2]=pos[e.a],[b1,b2]=pos[e.b];const col=e.conflict?'var(--sun)':e.d?'var(--red)':'var(--ok)';
+    return `<line x1="${a1}" y1="${a2}" x2="${b1}" y2="${b2}" stroke="${col}" stroke-width="${e.conflict?4:2.4}" ${e.src==='m'||e.conflict?'stroke-dasharray="6 5"':''} stroke-linecap="round"/>`}).join('');
+  const nodes=idx(n).map(p=>{const[x,y]=pos[p],side=p===c.me?'me':comps[p];const fill=p===c.me?'var(--ink)':side==='me'?'var(--ok)':side==='op'?'var(--red)':'var(--card)';
+    const lx=cx+(Rr+30)*Math.cos(-Math.PI/2+p*2*Math.PI/n),ly=cy+(Rr+30)*Math.sin(-Math.PI/2+p*2*Math.PI/n);
+    return `<g data-act="lnode" data-v="${p}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="17" fill="${fill}" stroke="${loomSel===p?'var(--sun)':'var(--ink)'}" stroke-width="${loomSel===p?4:1.5}" opacity="${V.alive[p]?1:.45}"/>
+      <text x="${lx}" y="${ly+4}" text-anchor="middle">${nmV(p).slice(0,9)}</text></g>`}).join('');
+  const conf=D.edges.filter(e=>e.conflict);
+  const named=arr=>arr.map(p=>nmV(p)).join(L('، ',', '))||'—';
+  const mates=idx(n).filter(p=>p!==c.me&&comps[p]==='me'),opps=idx(n).filter(p=>comps[p]==='op'),unk=idx(n).filter(p=>p!==c.me&&!comps[p]);
+  const selPanel=loomSel!=null&&loomSel!==c.me?`<div class="side"><b>${nmV(loomSel)}</b> ${L('— اربطه بلاعب آخر بالضغط عليه، أو:','— tap another player to link them, or:')}</div>`:'';
+  const pending=net.loomPair;
+  const pairPanel=pending?`<div class="panel"><p>${L('ربطك الخاص بين','Your own link between')} <b>${nmV(pending[0])}</b> ${L('و','and')} <b>${nmV(pending[1])}</b>:</p><div class="row"><button class="btn" style="background:var(--ok)" data-act="llink" data-v="0">${L('فريق واحد','Same team')}</button><button class="btn red" data-act="llink" data-v="1">${L('فريقان','Different')}</button></div><div class="row"><button class="btn alt" data-act="llink" data-v="x">${L('أزل الربط','Remove link')}</button><button class="btn alt" data-act="llink" data-v="c">${L('إلغاء','Cancel')}</button></div></div>`:'';
+  const loom=`<div class="panel"><h2>${L('خريطة الفريقين','Team map')}</h2>
+   <p class="mute">${L('الخيوط الصادقة تُنسج هنا بين الأشخاص بحسب افتراضاتك في الشبكة. اضغط لاعبَين لإضافة ربط من حدسك.','True threads are woven here between people, based on your grid. Tap two players to add a hunch link.')}</p>
+   <svg class="loom" viewBox="0 0 ${W} ${W}" role="img" aria-label="${L('خريطة الفريقين','Team map')}">${lines}${nodes}</svg>
+   <div class="legend"><span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--ok)" stroke-width="3"/></svg>${L('فريق واحد','same team')}</span><span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--red)" stroke-width="3"/></svg>${L('فريقان','different teams')}</span><span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/></svg>${L('ربط من حدسك','your hunch')}</span><span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--sun)" stroke-width="4" stroke-dasharray="5 4"/></svg>${L('تناقض','contradiction')}</span></div>
+   ${conf.length?`<p class="warn">⚠ ${L('دفترك متناقض: أحد افتراضاتك خاطئ، وغالباً صدّقت كاذباً. راجع الخانات التي اعتمدت فيها على ادّعاء.','Your notebook contradicts itself: one of your assumptions is wrong — you probably believed a liar. Re-check cells that rest on someone\'s claim.')}</p>`:''}
+   ${selPanel}
+   <div class="side">✓ ${L('معك','With you')}${sunRel!=null?` (${L('فريق ','Team ')}${TEAM()[sunRel]})`:''}: <b>${named(mates)}</b></div>
+   <div class="side">✗ ${L('ضدك','Against you')}: <b>${named(opps)}</b></div>
+   <div class="side">? ${L('لم يُحسم','Undecided')}: ${named(unk)}</div>
+   ${S&&S.team&&mode!=='player'&&c.myCard&&(mode==='solo'?S.team[S.human]===2:S.team[c.me]===2)||(mode==='player'&&net.card&&net.card.w)?`<p class="mute">${L('أنت الرحّال: لا تربطك الخيوط بأحد، لكن الخريطة تكشف لك كيف ينقسم الآخرون.','You are the Wanderer: no thread ties to you, but the map still shows how the others split.')}</p>`:''}
+   <div class="row"><button class="btn alt" data-act="lauto">${N.auto?L('المساعد: يعمل','Helper: on'):L('المساعد: متوقف','Helper: off')}</button><button class="btn alt" data-act="lreset">${net.confirmReset?L('اضغط مجدداً للتأكيد','Tap again to confirm'):L('امسح دفتري','Clear notebook')}</button></div>
+   <p class="mute">${L('المساعد يكمل الاستنتاجات الآلية فقط (التفرّد، خيوط الهوية، ترجمة خيوط الفريق). القرار والثقة بالتصريحات لك وحدك. دفترك محفوظ على هذا الجهاز ولا يراه غيرك.','The helper only completes mechanical steps (uniqueness, identity threads, translating team threads). Whom to trust is up to you. Your notebook stays on this device; nobody else sees it.')}</p>
+   ${mode==='local'?`<button class="btn" data-act="lclose">${L('أغلق دفتري','Close my notebook')}</button>`:''}</div>`;
+  return pairPanel+loom+grid;
+}
+const LA={
+  lmc:v=>{const c=loomCtx();if(!c)return;const N=notesGet(c);const cur=N.m[v];if(cur===undefined)N.m[v]=1;else if(cur===1)N.m[v]=-1;else delete N.m[v];notesSet(c,N)},
+  lcat:v=>{loomCat=+v},
+  lnode:v=>{const p=+v;if(loomSel==null||loomSel===p){loomSel=loomSel===p?null:p;return}net.loomPair=[loomSel,p];loomSel=null},
+  llink:v=>{const c=loomCtx(),pr=net.loomPair;net.loomPair=null;if(!c||!pr||v==='c')return;const N=notesGet(c);const k=Math.min(...pr)+'-'+Math.max(...pr);if(v==='x')delete N.l[k];else N.l[k]=+v;notesSet(c,N)},
+  lauto:()=>{const c=loomCtx();if(!c)return;const N=notesGet(c);N.auto=!N.auto;notesSet(c,N)},
+  lreset:()=>{const c=loomCtx();if(!c)return;if(net.confirmReset!==true){net.confirmReset=true;setTimeout(()=>{net.confirmReset=false;render()},4000);return}notesSet(c,{m:{},l:{},auto:true});net.confirmReset=false},
+  lopen:()=>{loomWho=+$('lw').value;loomCover=true},
+  luncover:()=>{loomCover=false},
+  lclose:()=>{loomWho=null;loomCover=true;loomSel=null}
+};
+window.__loomDerive=derive;
+/* ======================= RENDER & ACTIONS ======================= */
+function save(){if(!S)return;if(mode==='local')lsSet(LKEY,S);if(mode==='solo')lsSet(SKEY,S);if(mode==='host'){lsSet(HKEY,{code:net.code,S,tokens:net.tokens,seq:net.seq,rk:net.rk});queueBackup()}}
+function render(){
+  const r=document.documentElement;r.lang=lang;r.dir=lang==='ar'?'rtl':'ltr';
+  $('langBtn').textContent=lang==='ar'?'English':'عربي';$('ttl').textContent=L('خيوط','Threads');document.title=L('خيوط | THREADS','THREADS | خيوط');
+  $('tb1').textContent=L('اللعبة','Game');$('tb2').textContent=L('لوح الخيوط','Thread board');$('tb3').textContent=L('التصريحات','Statements');$('tb4').textContent=L('الاستنتاج','Deduce');$('tb4').style.display=mode==='host'?'none':'';
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===tab));
+  $('sub').textContent=mode==='host'?L('شاشة المدير','Manager screen')+' · '+(net.code||''):mode==='player'?L('هاتفي','My phone')+' · '+(net.code||''):mode==='local'?L('هاتف واحد يُمرَّر','One phone, passed around'):mode==='solo'?L('لعب فردي','Solo'):L('لعبة استنتاج اجتماعية','A social deduction game');
+  $('app').innerHTML=(tab==='loom'&&mode&&mode!=='host'&&mode!=='join')?loomHTML():mode==='local'?localHTML():mode==='solo'?soloHTML():mode==='recover'||(mode==='host'&&net.recover)?recoverHTML():mode==='host'?hostHTML()+rkPanel():mode==='player'?playerHTML():mode==='join'?joinHTML():homeHTML();
+}
+function stopT(){if(tmr){clearInterval(tmr);tmr=null}}
+const readNames=()=>idx(12).map(i=>$('nm'+i)?.value||'');
+const A={
+  lang:()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('threads-lang',lang)}catch(e){}if(ov)showOv()},
+  tab:v=>{if(tab==='loom'&&v!=='loom'){loomWho=null;loomCover=true}tab=v;loomSel=null;net.loomPair=null;closeOv()},
+  home:()=>{try{net.peer&&net.peer.destroy()}catch(e){}mode=null;net={};S=null;sel=null;tab='game'},
+  mode:v=>{sel=null;S=null;if(v==='local')mode='local';else if(v==='solo')mode='solo';else if(v==='host'){hostCreate(false);return 1}else if(v==='recover'){mode='recover';net={}}else{mode='join';net={}}},
+  resumeL:()=>{mode='local';S=lsGet(LKEY)},
+  resumeS:()=>{mode='solo';S=lsGet(SKEY)},
+  resumeH:()=>{hostCreate(true);return 1},
+  setn:v=>{sel={n:+v,names:readNames(),me:$('sn')?.value||''}},
+  setlv:v=>{LV=+v;try{localStorage.setItem('threads-level',LV)}catch(e){}sel={...(sel||{}),names:readNames(),me:$('sn')?.value||sel?.me||''}},
+  create:()=>{const n=+(sel?.n||8);newGame(idx(n).map(i=>($('nm'+i).value.trim()||L('لاعب ','Player ')+(i+1)).slice(0,20)));sel=null},
+  screate:()=>{const n=+(sel?.n||8),me=($('sn').value.trim()||L('أنت','You')).slice(0,20);const bots=shuf(BOTN[lang]).slice(0,n-1);
+    const names=[me,...bots];newGame(names);S.human=0;S.solo=true;sel=null},
+  sgo:()=>{startRound()},
+  sdeclare:()=>{toDeclare();sel=null;soloRun()},
+  sdecl:()=>{declare(S.human,sel.c,sel.v);sel=null;soloRun()},
+  sask:()=>{ask(S.human,sel.t,sel.c,sel.v);sel=null;soloRun()},
+  sans:v=>{answer(S.human,v==='1');soloRun()},
+  sskip:()=>{skipAsk();sel=null;soloRun()},
+  sdiscuss:()=>{S.phase='discuss';soloRun()},
+  schal:()=>{const k=$('ct')?.value;if(k)challenge(S.human,k)},
+  svote:()=>{beginVote();sel=null;soloRun()},
+  svotego:()=>{castVote(S.human,sel.t);sel=null;soloRun()},
+  snext:()=>{afterResult();soloRun()},
+  spledge:v=>{doPledge(S.human,+v);soloRun()},
+  newS:()=>{lsDel(SKEY);S=null;sel=null;tab='game'},
+  uncover:()=>{S.cover=false},
+  dealnext:()=>{S.qi++;S.cover=true;if(S.qi>=S.n)startRound()},
+  todeclare:()=>{toDeclare();sel=null},
+  dc:v=>{sel={t:sel?.t,c:+v}},dv:v=>{sel={...sel,v:+v}},qt:v=>{sel={...sel,t:+v}},
+  ldeclare:()=>{declare(S.order[S.oi],sel.c,sel.v);sel=null},
+  lask:()=>{ask(S.order[S.oi],sel.t,sel.c,sel.v);sel=null},
+  lans:v=>{answer(S.ask.t,v==='1')},
+  lskip:()=>{skipAsk();sel=null},
+  todiscuss:()=>{S.phase='discuss';left=120;stopT()},
+  lchal:()=>{const by=+$('cb').value,k=$('ct')?.value;if(k)challenge(by,k)},
+  tstart:()=>{if(tmr)stopT();else tmr=setInterval(()=>{left=Math.max(0,left-1);const t=$('tm');if(t)t.textContent=fmt(left);if(!left)stopT()},1000)},
+  treset:()=>{stopT();left=120},
+  tovote:()=>{stopT();beginVote();sel=null},
+  pick:v=>{sel={t:+v}},
+  lvote:()=>{const p=S.q[S.qi],before=S.revote;castVote(p,sel.t);sel=null;if(S.phase==='vote'&&S.revote===before){S.qi++;S.cover=true}},
+  next:()=>{afterResult()},
+  lpledge:v=>{const p=S.q[S.qi];S.qi++;S.cover=true;doPledge(p,+v)},
+  mycard:()=>{ov={p:+$('mc').value,cover:true};showOv();return 1},
+  ovshow:()=>{ov.cover=false;showOv();return 1},
+  ovclose:()=>{closeOv()},
+  newL:()=>{lsDel(LKEY);S=null;sel=null;tab='game'},
+  hstart:()=>{hostStart();return 1},
+  hrecover:()=>{hostRecover($('rc').value,$('rr').value);return 1},
+  htodeclare:()=>{toDeclare();sel=null},
+  hdeclare:()=>{declare(S.order[S.oi],sel.c,sel.v);sel=null},
+  hskip:()=>{skipAsk()},
+  htodiscuss:()=>{S.phase='discuss';left=120;stopT()},
+  htovote:()=>{stopT();beginVote()},
+  hforce:()=>{tally()},
+  hnext:()=>{afterResult()},
+  hpskip:()=>{startRound()},
+  newH:()=>{lsDel(HKEY);try{net.peer&&net.peer.destroy()}catch(e){}mode=null;S=null;net={}},
+  pjoin:()=>{const c=$('jc').value,n=$('jn').value.trim();sel={code:c,name:n};playerJoin(c,n);return 1},
+  pdeclare:()=>{act({k:'decl',c:sel.c,v:sel.v});sel=null;return 1},
+  pask:()=>{act({k:'ask',t:sel.t,c:sel.c,v:sel.v});sel=null;return 1},
+  pans:v=>{act({k:'ans',y:v==='1'});return 1},
+  pchal:()=>{const k=$('ct')?.value;if(k)act({k:'chal',key:k});return 1},
+  pvote:()=>{const v=net.doc.view;act({k:'vote',r:v.round,s:v.revote?1:0,t:sel.t});sel=null;return 1},
+  ppledge:v=>{act({k:'pledge',t:v==='n'?'n':+v});return 1}
+};
+function showOv(){const p=ov.p;$('ov').innerHTML=`<div class="overlay"><div class="in">${ov.cover?passHTML(S.names[p],L('لرؤية بطاقتك','to see your card'),'ovshow')+`<button class="btn alt" data-act="ovclose">${L('إلغاء','Cancel')}</button>`:cardBox(S.names[p],S.card[p],S.team[p]===2)+`<button class="btn" data-act="ovclose">${L('أخفِ البطاقة','Hide the card')}</button>`}</div></div>`}
+function closeOv(){ov=null;$('ov').innerHTML=''}
+Object.assign(A,LA);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(!f)return;
+  const skip=f(b.dataset.v);
+  if(S&&(mode==='local'||mode==='solo'||mode==='host')){save();if(mode==='host')broadcast()}
+  if(!skip)render();
+  if(b.dataset.act!=='lang'&&!skip&&!['dc','dv','qt','pick','tstart','treset','lmc','lcat','lnode','llink','lauto','lreset'].includes(b.dataset.act))window.scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>
