@@ -241,6 +241,7 @@ nav button.tab{opacity:.82}.tic.k1{--c:#e3a34b}.tic.k2{--c:#a36be0}.tic.k3{--c:#
 </div>
 <div id="ov"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>window.Peer||document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
 <script>
 {
 /* ======================= LANGUAGE ======================= */
@@ -903,7 +904,7 @@ function loomHTML(){
   if(mode==='local'&&S&&loomWho==null)return `<div class="panel"><h2>${L('دفتر الاستنتاج','Deduction notebook')}</h2><p class="mute">${L('دفتر خاص بكل لاعب. اختر اسمك ثم يُمرَّر الهاتف إليك.','A private notebook for each player. Pick your name, then take the phone.')}</p><select id="lw">${S.names.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join('')}</select><button class="btn" data-act="lopen">${L('افتح دفتري','Open my notebook')}</button></div>`;
   if(mode==='local'&&S&&loomCover)return passHTML(tnm(S.names[loomWho]),L('لفتح دفترك الخاص','to open your private notebook'),'luncover');
   const c=loomCtx();if(!c)return `<div class="panel"><p class="mute">${L('يفتح دفتر الاستنتاج بعد بدء اللعبة.','The deduction notebook opens once the game starts.')}</p></div>`;
-  V=c.V;const N=notesGet(c),D=derive(c,N),n=D.n,CT=CATS();
+  V=c.V;if(!V.used[loomCat])loomCat=Math.max(0,V.used.findIndex(Boolean));const N=notesGet(c),D=derive(c,N),n=D.n,CT=CATS();
   // ---- identity grid
   const vals=V.used[loomCat];
   const head=vals.map(v=>`<th>${loomCat===1?`<span class="sw" style="background:${HATC[v]}"></span><br>`:''}${esc(loomCat===1?VALS[1][v][lang==='ar'?0:2]:plain(loomCat,v))}</th>`).join('');
